@@ -91,10 +91,10 @@
             </div>
 
             <div class="text-center mt-6 flex justify-center gap-4">
-                <a id="proceedToCheckout" href="#" onclick="confirmProceedToCheckout()"
+                <button id="proceedToCheckout" type="button" onclick="confirmProceedToCheckout()"
                     class="bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white py-3 px-8 rounded-lg shadow-md hover:shadow-lg inline-block font-semibold transition-all">
                     {{ __('cart.proceedToCheckout') }}
-                </a>
+                </button>
                 <a href="/"
                     class="bg-slate-200 hover:bg-slate-300 text-slate-700 py-3 px-8 rounded-lg shadow-md hover:shadow-lg inline-block font-semibold transition-all">
                     {{ __('cart.cancel') }}
@@ -185,10 +185,11 @@
             if (increaseBtn) increaseBtn.disabled = true;
             if (removeBtn) removeBtn.disabled = true;
             
-            fetch('/cart/update-quantity', {
+            fetch("{{ route('cart.update-quantity') }}", {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
                 },
                 body: JSON.stringify({
@@ -196,9 +197,15 @@
                     quantity: newQuantity
                 })
             })
-            .then(response => response.json())
+            .then(async response => {
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to update quantity.');
+                }
+                return data;
+            })
             .then(data => {
-                if (data.success !== false) {
+                if (data.success) {
                     // Update quantity display
                     const quantityEl = document.getElementById(`quantity-${bookId}`);
                     if (quantityEl) {
@@ -243,7 +250,7 @@
             .catch(error => {
                 console.error('Error updating quantity:', error);
                 if (typeof showToast === 'function') {
-                    showToast('Error updating quantity. Please try again.');
+                    showToast(error.message || 'Error updating quantity. Please try again.');
                 }
                 
                 // Re-enable buttons
@@ -268,19 +275,26 @@
             if (increaseBtn) increaseBtn.disabled = true;
             if (removeBtn) removeBtn.disabled = true;
             
-            fetch('/cart/delete-cart', {
+            fetch("{{ route('cart.delete-cart') }}", {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
                 },
                 body: JSON.stringify({
                     book_id: bookId
                 })
             })
-            .then(response => response.json())
+            .then(async response => {
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to remove item.');
+                }
+                return data;
+            })
             .then(data => {
-                if (data.success !== false) {
+                if (data.success) {
                     // Remove row from table
                     const row = document.getElementById(`cart-row-${bookId}`);
                     if (row) {
@@ -324,7 +338,7 @@
             .catch(error => {
                 console.error('Error removing item:', error);
                 if (typeof showToast === 'function') {
-                    showToast('Error removing item. Please try again.');
+                    showToast(error.message || 'Error removing item. Please try again.');
                 }
                 
                 // Re-enable buttons
@@ -349,7 +363,7 @@
             proceedBtn.setAttribute("disabled", true);
             proceedBtn.innerText = "{{__("cart.loading")}}";
             
-            fetch('/purchases', {
+            fetch("{{ route('purchases.store') }}", {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -360,17 +374,28 @@
                         books: payload
                     })
                 })
-                .then(response => response.json())
+                .then(async response => {
+                    const data = await response.json();
+                    if (!response.ok) {
+                        throw new Error(data.message || 'Error processing checkout. Please try again.');
+                    }
+                    return data;
+                })
                 .then(data => {
-                    console.log('Success:', data);
-                    window.location.href = `/purchases?purchase_id=${data?.purchase_id}`;
+                    if (!data.purchase_id) {
+                        throw new Error('Checkout completed without a purchase reference.');
+                    }
+
+                    const purchaseUrl = new URL("{{ route('purchases.index') }}", window.location.origin);
+                    purchaseUrl.searchParams.set('purchase_id', data.purchase_id);
+                    window.location.href = purchaseUrl.toString();
                 })
                 .catch(error => {
-                    console.error('Error:', error);
+                    console.error('Error processing checkout:', error);
                     proceedBtn.removeAttribute("disabled");
                     proceedBtn.innerText = "{{__('cart.proceedToCheckout')}}";
                     if (typeof showToast === 'function') {
-                        showToast('Error processing checkout. Please try again.');
+                        showToast(error.message || 'Error processing checkout. Please try again.');
                     }
                 });
         }
