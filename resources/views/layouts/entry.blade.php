@@ -101,7 +101,7 @@
             
             <!-- Sidebar Header -->
             <div class="flex items-center justify-between p-6 border-b border-slate-200">
-                <a href="/" class="flex items-center gap-3 group">
+                <a href="{{ route('index') }}" class="flex items-center gap-3 group">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-7 text-primary-600 group-hover:text-primary-700 transition-colors">
   <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5" />
 </svg>
@@ -116,7 +116,7 @@
 
             <!-- Navigation Menu -->
             <nav class="flex-1 overflow-y-auto p-4 space-y-2">
-                <a href="/" class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-700 hover:bg-primary-50 hover:text-primary-700 transition-all group">
+                <a href="{{ route('index') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-700 hover:bg-primary-50 hover:text-primary-700 transition-all group">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 group-hover:text-primary-600">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
                         </svg>
@@ -124,14 +124,14 @@
                 </a>
 
                 @if (Auth::check())
-                    <a href="/library" class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-700 hover:bg-primary-50 hover:text-primary-700 transition-all group">
+                    <a href="{{ route('library.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-700 hover:bg-primary-50 hover:text-primary-700 transition-all group">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 group-hover:text-primary-600">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0 0 12 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75Z" />
                         </svg>
                         <span class="font-medium">Library</span>
                     </a>
 
-                    <a href="/cart-web" class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-700 hover:bg-primary-50 hover:text-primary-700 transition-all group relative">
+                    <a href="{{ route('cart.index-web') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-700 hover:bg-primary-50 hover:text-primary-700 transition-all group relative">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 group-hover:text-primary-600">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
                         </svg>
@@ -139,7 +139,7 @@
                         <span class="absolute right-4 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex justify-center items-center hidden" id="cart-count-sidebar"></span>
                     </a>
                 @else
-                    <a href="/cart-web" class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-700 hover:bg-primary-50 hover:text-primary-700 transition-all group relative">
+                    <a href="{{ route('cart.index-web') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-700 hover:bg-primary-50 hover:text-primary-700 transition-all group relative">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 group-hover:text-primary-600">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
                         </svg>
@@ -345,73 +345,78 @@
     function addToCart(button, book, quantity = 1) {
         const isLoggedIn = @json(Auth::check());
         const isEmailVerified = isLoggedIn ? @json(Auth::check() && Auth::user()->hasVerifiedEmail()) : false;
-        console.log(button)
-        if (isLoggedIn) {
-            if (isEmailVerified) {
-
-                const textSpan = button.querySelector('.button-text');
-                const loadingSpan = button.querySelector('.loading');
-                button.setAttribute("disabled", true)
-                textSpan.classList.add('hidden');
-                loadingSpan.classList.remove('hidden');
-
-
-                fetch('/cart', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute(
-                                'content')
-                        },
-                        body: JSON.stringify({
-                            book_id: book?.id,
-                            quantity: quantity
-                        })
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            // Update cart count display only
-                            if (typeof cartCountdisplay === 'function' && data.cartCount !== undefined) {
-                                cartCountdisplay(data.cartCount);
-                            }
-                            // Show success message
-                            if (typeof showToast === 'function') {
-                                showToast(data.message || 'Item added to cart successfully');
-                            }
-                        } else {
-                            if (typeof showToast === 'function') {
-                                showToast(data.message || 'Failed to add item to cart');
-                            }
-                        }
-
-                        if (textSpan) textSpan.classList.remove('hidden');
-                        if (loadingSpan) loadingSpan.classList.add('hidden');
-                        if (button) button.removeAttribute("disabled");
-
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                        if (textSpan) textSpan.classList.remove('hidden');
-                        if (loadingSpan) loadingSpan.classList.add('hidden');
-                        if (button) button.removeAttribute("disabled");
-                    });
-            } else {
-                showToast("Please verify your email before adding items to the cart.");
+        if (!isLoggedIn) {
+            let cartItems;
+            try {
+                cartItems = JSON.parse(localStorage.getItem('cart_items') || '[]');
+            } catch (error) {
+                console.error('Unable to read guest cart:', error);
+                showToast('Unable to add item to cart. Please try again.');
+                return;
             }
-        } else {
-            // Guest user - show login message
-            if (typeof showToast === 'function') {
-                showToast('Please login to add to cart', 4000);
-            } else {
-                alert('Please login to add to cart');
+
+            if (!Array.isArray(cartItems)) {
+                showToast('Unable to add item to cart. Please try again.');
+                return;
             }
-            // Redirect to login page after showing message
-            setTimeout(() => {
-                window.location.href = '/login-register';
-            }, 1500);
+
+            const existingItem = cartItems.find(item => Number(item.id) === Number(book.id));
+            if (!existingItem) {
+                cartItems.push({ ...book, qty: quantity });
+                localStorage.setItem('cart_items', JSON.stringify(cartItems));
+                cartCountdisplay(cartItems.length);
+                showToast('Added to cart successfully.');
+            } else {
+                showToast('Already in cart.');
+            }
+            return;
         }
 
+        if (!isEmailVerified) {
+            showToast('Please verify your email before adding items to the cart.');
+            return;
+        }
+
+        const textSpan = button.querySelector('.button-text');
+        const loadingSpan = button.querySelector('.loading');
+        button.disabled = true;
+        if (textSpan) textSpan.classList.add('hidden');
+        if (loadingSpan) loadingSpan.classList.remove('hidden');
+
+        fetch("{{ route('cart.store') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+                body: JSON.stringify({
+                    book_id: book?.id,
+                    quantity: quantity
+                })
+            })
+            .then(async response => {
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to add item to cart.');
+                }
+                return data;
+            })
+            .then(data => {
+                if (data.success && data.cartCount !== undefined) {
+                    cartCountdisplay(data.cartCount);
+                }
+                showToast(data.message || 'Failed to add item to cart.');
+            })
+            .catch(error => {
+                console.error('Error adding item to cart:', error);
+                showToast(error.message || 'Unable to add item to cart. Please try again.');
+            })
+            .finally(() => {
+                if (textSpan) textSpan.classList.remove('hidden');
+                if (loadingSpan) loadingSpan.classList.add('hidden');
+                button.disabled = false;
+            });
     }
 
     function updateQuantity(bookId, quantity = 0) {

@@ -96,7 +96,7 @@
 
                                                 <!-- Button -->
                                                 <button type="button"
-                                                    onclick="addToCart(this, {{ $book }}, 1)"
+                                                    onclick="addToCart(this, @js($book), 1)"
                                                     class="bg-gradient-to-r from-accent-500 to-accent-600 hover:from-accent-600 hover:to-accent-700 text-white font-semibold py-2 rounded-lg transition-all shadow-md hover:shadow-lg w-full block opacity-100 opacity-0 mtransition-opacity">
                                                     <span class="button-text">{{ __('home.addToCart') }}</span>
                                                     <span class="loading hidden">{{ __('home.loading') }}</span>
