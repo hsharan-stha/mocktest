@@ -1472,10 +1472,11 @@ document.addEventListener("DOMContentLoaded", function () {
         // Submit exam results to server
         if (examAttemptId) {
             try {
-                const response = await fetch('/exam/submit', {
+                const response = await fetch("{{ route('exam.submit') }}", {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'Accept': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                     },
                     body: JSON.stringify({
@@ -1764,25 +1765,30 @@ document.addEventListener("DOMContentLoaded", function () {
         };
         
         try {
-            const response = await fetch('/exam/start', {
+            const response = await fetch("{{ route('exam.start') }}", {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                 },
                 body: JSON.stringify(formData)
             });
             
             const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.message || 'Failed to start exam. Please try again.');
+            }
+
             if (data.success && data.exam_attempt_id) {
                 examAttemptId = data.exam_attempt_id;
                 startExam();
             } else {
-                alert('Failed to start exam. Please try again.');
+                alert(data.message || 'Failed to start exam. Please try again.');
             }
         } catch (error) {
-            console.error('Error:', error);
-            alert('An error occurred. Please try again.');
+            console.error('Error starting exam:', error);
+            alert(error.message || 'An error occurred. Please try again.');
         }
     });
     
