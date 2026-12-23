@@ -67,7 +67,7 @@
         </div>
 
         <div class="text-center mt-6">
-            <a href="/library" class="bg-blue-600 hover:bg-blue-700 text-white py-2 px-6 rounded shadow inline-block">
+            <a href="{{ route('library.index') }}" class="bg-blue-600 hover:bg-blue-700 text-white py-2 px-6 rounded shadow inline-block">
                {{__("purchase.finish")}}
             </a>
         </div>

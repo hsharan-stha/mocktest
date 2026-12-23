@@ -45,6 +45,7 @@
 
     <script>
         const books = @json($purchasesList);
+        const readerUrlTemplate = @json(route('reader.read', ['book_id' => '__BOOK_ID__']));
 
         function renderBooks() {
             const container = document.getElementById('booksContainer');
@@ -74,7 +75,7 @@
                 div.setAttribute('data-id', book.id);
 
                 div.innerHTML = `
-                    <a href="/reader/${book.id}/reading" class="book-anchor block">
+                    <a href="${readerUrlTemplate.replace('__BOOK_ID__', encodeURIComponent(book.id))}" class="book-anchor block">
                         <div class="aspect-[2/3] overflow-hidden bg-gradient-to-br from-slate-50 to-slate-100 relative">
                             <img loading="lazy" 
                                 src="${book.src}" 
