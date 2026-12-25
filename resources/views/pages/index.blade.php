@@ -1,14 +1,15 @@
 <x-app-layout>
     <style>
         .pages-filter-bar {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 55%, #6d28d9 100%);
+            border: 1px solid #3730a3;
             border-radius: 12px;
             padding: 16px 18px 18px;
+            box-shadow: 0 8px 20px rgba(67, 56, 202, 0.22);
         }
         .dark .pages-filter-bar {
-            background: #111827;
-            border-color: #374151;
+            background: linear-gradient(135deg, #1e3a8a 0%, #312e81 55%, #4c1d95 100%);
+            border-color: #4338ca;
         }
         .pages-filter-header {
             display: flex;
@@ -26,8 +27,8 @@
             width: 36px;
             height: 36px;
             border-radius: 10px;
-            background: #e0e7ff;
-            color: #4338ca;
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -41,36 +42,36 @@
             margin: 0;
             font-size: 16px;
             font-weight: 600;
-            color: #0f172a;
+            color: #fff;
             line-height: 1.3;
         }
         .dark .pages-filter-heading h3 {
-            color: #f8fafc;
+            color: #fff;
         }
         .pages-filter-heading p {
             margin: 2px 0 0;
             font-size: 13px;
-            color: #64748b;
+            color: #dbeafe;
         }
         .pages-filter-count {
-            background: #fff;
-            border: 1px solid #e2e8f0;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
             border-radius: 999px;
             padding: 6px 12px;
             font-size: 13px;
-            color: #475569;
+            color: #eff6ff;
             white-space: nowrap;
         }
         .dark .pages-filter-count {
-            background: #1f2937;
-            border-color: #374151;
-            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.22);
+            color: #eff6ff;
         }
         .pages-filter-count strong {
-            color: #0f172a;
+            color: #fff;
         }
         .dark .pages-filter-count strong {
-            color: #f8fafc;
+            color: #fff;
         }
         .pages-filter-controls {
             display: grid;
@@ -85,7 +86,7 @@
             font-weight: 600;
             letter-spacing: 0.02em;
             text-transform: uppercase;
-            color: #64748b;
+            color: #e0e7ff;
         }
         .pages-filter-field select {
             width: 100%;
@@ -120,22 +121,22 @@
         .pages-filter-actions button {
             height: 42px;
             padding: 0 16px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.45);
             border-radius: 8px;
-            background: #fff;
-            color: #334155;
+            background: #f59e0b;
+            color: #1f2937;
             font-size: 14px;
-            font-weight: 600;
+            font-weight: 700;
             white-space: nowrap;
         }
         .pages-filter-actions button:hover {
-            background: #f8fafc;
-            border-color: #94a3b8;
+            background: #fbbf24;
+            border-color: #fde68a;
         }
         .dark .pages-filter-actions button {
-            background: #1f2937;
-            border-color: #4b5563;
-            color: #e5e7eb;
+            background: #f59e0b;
+            border-color: #fbbf24;
+            color: #1f2937;
         }
         .page-serial {
             min-width: 28px;
