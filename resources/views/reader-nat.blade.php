@@ -177,7 +177,7 @@
             box-shadow: 0 1px 3px rgba(0,0,0,0.1);
             flex: 1;
             overflow-y: auto;
-            overflow-x: auto;
+            overflow-x: hidden;
             display: flex;
             flex-direction: column;
             min-height: 0;
@@ -230,10 +230,9 @@
         }
 
         .question-text img {
+            max-width: 100%;
             width: auto;
             height: auto;
-            max-width: none;
-            max-height: none;
         }
         
         /* Question Media */
@@ -248,14 +247,14 @@
         .question-image-container {
             text-align: center;
             margin: 20px 0;
-            overflow-x: auto;
+            overflow: hidden;
+            max-width: 100%;
         }
         
         .question-image {
+            max-width: 100%;
             width: auto;
             height: auto;
-            max-width: none;
-            max-height: none;
             border-radius: 8px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
             border: 2px solid #e0e0e0;
@@ -373,10 +372,9 @@
         }
 
         .option-text img {
+            max-width: 100%;
             width: auto;
             height: auto;
-            max-width: none;
-            max-height: none;
             vertical-align: middle;
         }
 
