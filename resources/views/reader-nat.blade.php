@@ -237,6 +237,7 @@
             max-width: 100%;
             width: auto;
             height: auto;
+            cursor: zoom-in;
         }
         
         /* Question Media */
@@ -268,6 +269,7 @@
             border-radius: 8px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
             border: 2px solid #e0e0e0;
+            cursor: zoom-in;
         }
         
         .question-audio-container {
@@ -361,6 +363,7 @@
             flex: 1 1 calc(25% - 10px);
             min-width: min(100%, 180px);
             max-width: 100%;
+            overflow: hidden;
         }
         
         .option-item:hover {
@@ -383,13 +386,26 @@
         }
         
         .option-text {
-            flex: 1;
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: 100%;
             font-size: 28px;
             color: #333;
             line-height: 1.4;
             white-space: normal;
-            overflow-wrap: anywhere;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
             word-break: break-word;
+            hyphens: auto;
+        }
+
+        .option-text,
+        .option-text * {
+            white-space: normal !important;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
+            max-width: 100%;
         }
 
         .option-text img {
@@ -397,6 +413,7 @@
             width: auto;
             height: auto;
             vertical-align: middle;
+            cursor: zoom-in;
         }
 
         .option-text p,
@@ -640,6 +657,57 @@
             font-size: 16px;
             color: #333;
             font-weight: 500;
+            white-space: normal;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .answer-value img {
+            max-width: 100%;
+            height: auto;
+            cursor: zoom-in;
+        }
+
+        .image-dialog {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 11000;
+            background: rgba(0, 0, 0, 0.82);
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .image-dialog.open {
+            display: flex;
+        }
+
+        .image-dialog img {
+            max-width: 95vw;
+            max-height: 90vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .image-dialog-close {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 50%;
+            background: #fff;
+            color: #222;
+            font-size: 28px;
+            line-height: 1;
+            cursor: pointer;
         }
         
         .no-incorrect {
@@ -1023,6 +1091,11 @@
     </style>
 </head>
 <body>
+    <div id="imageDialog" class="image-dialog" role="dialog" aria-modal="true" aria-label="Large image view">
+        <button type="button" class="image-dialog-close" id="imageDialogClose" aria-label="Close image">&times;</button>
+        <img id="imageDialogImg" alt="Large question image">
+    </div>
+
     <div id="examineeModal" class="examinee-modal" style="display: block;" role="dialog" aria-modal="true" aria-labelledby="examineeModalTitle">
         <div class="examinee-modal-content">
             <div id="examineeModalTitle" class="examinee-modal-header">Examinee Information</div>
@@ -1887,11 +1960,69 @@ document.addEventListener("DOMContentLoaded", function () {
         const optionItems = questionItem.querySelectorAll(".option-item");
         optionItems.forEach(item => {
             item.addEventListener("click", function(e) {
+                if (e.target.closest("img")) {
+                    return;
+                }
                 e.preventDefault();
                 e.stopPropagation();
                 selectAnswer(index, this.dataset.value);
             });
         });
+    });
+
+    const imageDialog = document.getElementById("imageDialog");
+    const imageDialogImg = document.getElementById("imageDialogImg");
+    const imageDialogClose = document.getElementById("imageDialogClose");
+
+    function openImageDialog(src, alt) {
+        if (!src || !imageDialog || !imageDialogImg) {
+            return;
+        }
+        imageDialogImg.src = src;
+        imageDialogImg.alt = alt || "Large image";
+        imageDialog.classList.add("open");
+    }
+
+    function closeImageDialog() {
+        if (!imageDialog || !imageDialogImg) {
+            return;
+        }
+        imageDialog.classList.remove("open");
+        imageDialogImg.removeAttribute("src");
+    }
+
+    document.addEventListener("click", function(e) {
+        const img = e.target.closest("img");
+        if (!img || img.id === "imageDialogImg") {
+            return;
+        }
+        if (!img.closest(".question-container, .question-text, .option-text, .answer-value, #result")) {
+            return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        openImageDialog(img.currentSrc || img.src, img.alt);
+    });
+
+    if (imageDialogClose) {
+        imageDialogClose.addEventListener("click", function(e) {
+            e.preventDefault();
+            closeImageDialog();
+        });
+    }
+
+    if (imageDialog) {
+        imageDialog.addEventListener("click", function(e) {
+            if (e.target === imageDialog) {
+                closeImageDialog();
+            }
+        });
+    }
+
+    document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape") {
+            closeImageDialog();
+        }
     });
 
     function startExam() {
