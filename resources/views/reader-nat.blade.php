@@ -206,7 +206,7 @@
         }
         
         .question-number {
-            font-size: 18px;
+            font-size: 36px;
             font-weight: bold;
             color: #0066cc;
             margin-bottom: 20px;
@@ -215,13 +215,13 @@
         }
 
         .question-section-header {
-            font-size: 26px;
+            font-size: 40px;
             font-weight: bold;
             margin-bottom: 16px;
         }
         
         .question-text {
-            font-size: 18px;
+            font-size: 36px;
             line-height: 1.6;
             color: #333;
             margin-bottom: 20px;
@@ -357,7 +357,7 @@
         
         .option-text {
             flex: 1;
-            font-size: 18px;
+            font-size: 36px;
             color: #333;
             line-height: 1.6;
         }
@@ -645,11 +645,11 @@
             }
             
             .question-text {
-                font-size: 16px;
+                font-size: 36px;
             }
             
             .option-text {
-                font-size: 14px;
+                font-size: 36px;
             }
             
             .navigation-section {
@@ -830,6 +830,9 @@
                 $globalIndex = 0;
             @endphp
             @foreach ($questionsByType as $typeGroup)
+                @php
+                    $typeQuestionNumber = 1;
+                @endphp
                 @foreach ($typeGroup['sub_sections'] as $subSectionGroup)
                     @php
                         // For NAT Test category: Always group questions based on sub-section count or question type count
@@ -855,11 +858,15 @@
                             @endif
                             
                             @foreach ($subSectionPages as $page)
+                                @php
+                                    $questionNumber = $typeQuestionNumber++;
+                                @endphp
                                 <div class="question-item"
                                      data-id="{{ $page->id }}"
                                      data-correct="{{ $page->shuffled_correct_answer ?? $page->correct_answer }}"
-                                     data-index="{{ $globalIndex }}">
-                                    <div class="question-number">Question {{ $globalIndex + 1 }}</div>
+                                     data-index="{{ $globalIndex }}"
+                                     data-question-number="{{ $questionNumber }}">
+                                    <div class="question-number">Question {{ $questionNumber }}</div>
                                     <div class="question-text">{!! $page->question !!}</div>
                                     
                                     <!-- Question Media (Image and Audio) -->
@@ -937,10 +944,14 @@
                     @else
                         {{-- Display questions individually (one per page) --}}
                         @foreach ($subSectionPages as $page)
+                            @php
+                                $questionNumber = $typeQuestionNumber++;
+                            @endphp
                             <div class="question-container quiz-question hidden"
                                  data-id="{{ $page->id }}"
                                  data-correct="{{ $page->shuffled_correct_answer ?? $page->correct_answer }}"
                                  data-index="{{ $globalIndex }}"
+                                 data-question-number="{{ $questionNumber }}"
                                  data-type="{{ $typeGroup['type']->id }}"
                                  data-timer="{{ $typeGroup['type']->timer ?? '' }}">
                                 @if($subSection)
@@ -951,7 +962,7 @@
                                         <div class="question-section-header">{{ $subSection->name }}</div>
                                     @endif
                                 @endif
-                                <div class="question-number">Question {{ $globalIndex + 1 }}</div>
+                                <div class="question-number">Question {{ $questionNumber }}</div>
                                 <div class="question-text">{!! $page->question !!}</div>
                                 
                                 <!-- Question Media (Image and Audio) -->
@@ -1400,7 +1411,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 option2: q.querySelector('[data-value="2"] .option-text')?.textContent.trim() || '',
                 option3: q.querySelector('[data-value="3"] .option-text')?.textContent.trim() || '',
                 option4: q.querySelector('[data-value="4"] .option-text')?.textContent.trim() || '',
-                question_number: index + 1,
+                question_number: Number(q.dataset.questionNumber),
             });
         });
 
@@ -1473,8 +1484,8 @@ document.addEventListener("DOMContentLoaded", function () {
             const correctAnswer = q.dataset.correct;
             const userAnswer = answers[index];
             const questionTextEl = q.querySelector('.question-text');
-            const questionText = questionTextEl ? questionTextEl.textContent.trim() : 'Question ' + (index + 1);
-            const questionNumber = index + 1;
+            const questionNumber = Number(q.dataset.questionNumber);
+            const questionText = questionTextEl ? questionTextEl.textContent.trim() : 'Question ' + questionNumber;
             
             // Check if answer is incorrect or not answered
             if (!userAnswer || userAnswer !== correctAnswer) {
