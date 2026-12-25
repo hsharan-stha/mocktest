@@ -660,10 +660,129 @@
                 width: 100%;
             }
         }
+
+        .examinee-modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            padding: 1px 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            overflow: auto;
+        }
+
+        .examinee-modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 30px;
+            border: 1px solid #ddd;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .examinee-modal-header {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #2d3748;
+            border-bottom: 2px solid #F79D52;
+            padding-bottom: 10px;
+        }
+
+        .examinee-form-group {
+            margin-bottom: 20px;
+        }
+
+        .examinee-form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .examinee-form-group input,
+        .examinee-form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .examinee-form-group input:focus,
+        .examinee-form-group textarea:focus {
+            outline: none;
+            border-color: #F79D52;
+        }
+
+        .examinee-form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .examinee-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .btn-start-exam {
+            background-color: #F79D52;
+            color: #fff;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-start-exam:hover {
+            background-color: #e08b3d;
+        }
+
+        .btn-start-exam:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
     </style>
 </head>
 <body>
-    <div class="exam-layout">
+    <div id="examineeModal" class="examinee-modal">
+        <div class="examinee-modal-content">
+            <div class="examinee-modal-header">Examinee Information</div>
+            <form id="examineeForm">
+                <div class="examinee-form-group">
+                    <label for="examinee_name">Name <span style="color: red;">*</span></label>
+                    <input type="text" id="examinee_name" name="examinee_name" required>
+                </div>
+                <div class="examinee-form-group">
+                    <label for="examinee_email">Email <span style="color: red;">*</span></label>
+                    <input type="email" id="examinee_email" name="examinee_email" required>
+                </div>
+                <div class="examinee-form-group">
+                    <label for="examinee_phone">Phone</label>
+                    <input type="text" id="examinee_phone" name="examinee_phone">
+                </div>
+                <div class="examinee-form-group">
+                    <label for="examinee_notes">Additional Notes</label>
+                    <textarea id="examinee_notes" name="examinee_notes" placeholder="Any additional information..."></textarea>
+                </div>
+                <div class="examinee-modal-actions">
+                    <button type="submit" class="btn-start-exam" id="btnStartExam">Start Exam</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="exam-layout" id="examLayout" style="display: none;">
         <!-- Sidebar -->
         <div class="exam-sidebar">
             <div class="sidebar-header">
@@ -983,6 +1102,12 @@ document.addEventListener("DOMContentLoaded", function () {
     let current = 0;
     let score = 0;
     let answers = {}; // Store user answers: {questionIndex: selectedValue}
+    let examStarted = false;
+    let examSubmitted = false;
+    let examAttemptId = null;
+    let timerIntervalId = null;
+    let timeSpentByType = {};
+    let typeStartTimes = {};
 
     // Track current question type for timer switching
     let currentQuestionTypeId = null;
@@ -998,21 +1123,33 @@ document.addEventListener("DOMContentLoaded", function () {
         
         if (timerMinutes && !questionTypeTimers[typeId]) {
             questionTypeTimers[typeId] = timerMinutes * 60 * 1000; // Convert to milliseconds
-            questionTypeStartTimes[typeId] = Date.now();
-            localStorage.setItem(`quizStartTime_${typeId}`, questionTypeStartTimes[typeId]);
         }
     });
     
     // Global timer fallback (20 mins) - fresh start each time
     const totalTime = 20 * 60 * 1000;
-    let startTime = Date.now();
-    localStorage.setItem("quizStartTime", startTime);
+    let startTime = 0;
     
     // Reset answers on fresh start
     localStorage.removeItem("answers");
     answers = {};
 
+    function recordCurrentTypeTime() {
+        if (!currentQuestionTypeId || !typeStartTimes[currentQuestionTypeId]) {
+            return;
+        }
+
+        const elapsed = Date.now() - typeStartTimes[currentQuestionTypeId];
+        timeSpentByType[currentQuestionTypeId] = (timeSpentByType[currentQuestionTypeId] || 0) + elapsed;
+        typeStartTimes[currentQuestionTypeId] = Date.now();
+    }
+
     function showQuestion(index) {
+        const questionType = questions[index] ? questions[index].dataset.type : null;
+        if (currentQuestionTypeId && currentQuestionTypeId !== questionType) {
+            recordCurrentTypeTime();
+        }
+
         // Hide all questions
         questions.forEach((q, i) => {
             q.classList.toggle("hidden", i !== index);
@@ -1020,11 +1157,10 @@ document.addEventListener("DOMContentLoaded", function () {
         
         // Show current question
         if (questions[index]) {
-            const questionType = questions[index].dataset.type;
-            
             // Check if we're switching to a different question type
             if (currentQuestionTypeId !== questionType) {
                 currentQuestionTypeId = questionType;
+                typeStartTimes[questionType] = Date.now();
                 
                 // Get timer for this question type
                 const typeTimerMinutes = parseInt(questions[index].dataset.timer) || null;
@@ -1058,6 +1194,10 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     
     function updateTimerForQuestionType(typeId) {
+        if (!examStarted || examSubmitted) {
+            return;
+        }
+
         const timerMinutes = questionTypeTimers[typeId] ? questionTypeTimers[typeId] / 60000 : null;
         
         if (timerMinutes) {
@@ -1068,7 +1208,7 @@ document.addEventListener("DOMContentLoaded", function () {
             
             if (remaining <= 0) {
                 // Timer expired for this question type
-                submitExam();
+                submitExam(true);
                 return;
             }
             
@@ -1086,7 +1226,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const remaining = totalTime - elapsed;
             
             if (remaining <= 0) {
-                submitExam();
+                submitExam(true);
                 return;
             }
             
@@ -1117,25 +1257,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     
     function switchToQuestionType(typeId) {
-        // Reset timer when switching to a different question type
-        if (currentQuestionTypeId !== typeId) {
-            currentQuestionTypeId = typeId;
-            
-            // Get timer for this question type
-            const questionEl = Array.from(questions).find(q => q.dataset.type == typeId);
-            const typeTimerMinutes = questionEl ? parseInt(questionEl.dataset.timer) || null : null;
-            
-            if (typeTimerMinutes) {
-                // Initialize or reset timer for this question type
-                if (!questionTypeTimers[typeId]) {
-                    questionTypeTimers[typeId] = typeTimerMinutes * 60 * 1000;
-                }
-                // Reset timer start time when switching to this question type
-                questionTypeStartTimes[typeId] = Date.now();
-                localStorage.setItem(`quizStartTime_${typeId}`, questionTypeStartTimes[typeId]);
-            }
-        }
-        
         // Find first question of this type
         let foundIndex = -1;
         questions.forEach((q, index) => {
@@ -1240,20 +1361,79 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
     
-    function submitExam() {
-        if (!confirm("Are you sure you want to submit the exam? You cannot change your answers after submission.")) {
+    async function submitExam(skipConfirm = false) {
+        if (examSubmitted || !examAttemptId) {
             return;
         }
+        if (!skipConfirm && !confirm("Are you sure you want to submit the exam? You cannot change your answers after submission.")) {
+            return;
+        }
+
+        recordCurrentTypeTime();
+        examSubmitted = true;
+        if (timerIntervalId) {
+            clearInterval(timerIntervalId);
+        }
         
-        // Calculate score - use allQuestionItems (individual questions) instead of questions (containers)
         score = 0;
+        const examAnswers = [];
         allQuestionItems.forEach((q, index) => {
-            const correctAnswer = q.dataset.correct;
-            const userAnswer = answers[index];
-            if (userAnswer && userAnswer == correctAnswer) {
+            const correctAnswer = String(q.dataset.correct || '').trim();
+            const userAnswer = answers[index] ? String(answers[index]).trim() : null;
+            const isCorrect = userAnswer && userAnswer === correctAnswer;
+
+            if (isCorrect) {
                 score++;
             }
+
+            const questionContainer = q.closest('.quiz-question');
+            const subSectionId = questionContainer ? questionContainer.dataset.subSection : null;
+            examAnswers.push({
+                page_id: parseInt(q.dataset.id),
+                question_type_id: parseInt(questionContainer.dataset.type),
+                sub_section_id: subSectionId && subSectionId !== 'none' ? parseInt(subSectionId) : null,
+                question_text: q.querySelector('.question-text')?.textContent.trim() || '',
+                selected_answer: userAnswer,
+                correct_answer: correctAnswer,
+                is_correct: isCorrect,
+                option1: q.querySelector('[data-value="1"] .option-text')?.textContent.trim() || '',
+                option2: q.querySelector('[data-value="2"] .option-text')?.textContent.trim() || '',
+                option3: q.querySelector('[data-value="3"] .option-text')?.textContent.trim() || '',
+                option4: q.querySelector('[data-value="4"] .option-text')?.textContent.trim() || '',
+                question_number: index + 1,
+            });
         });
+
+        const incorrect = totalQuestions - score;
+        const percentage = (score / totalQuestions * 100).toFixed(2);
+
+        try {
+            const response = await fetch("{{ route('exam.submit') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({
+                    exam_attempt_id: examAttemptId,
+                    answers: examAnswers,
+                    total_questions: totalQuestions,
+                    correct_answers: score,
+                    incorrect_answers: incorrect,
+                    score_percentage: percentage,
+                    time_spent_by_type: timeSpentByType,
+                })
+            });
+
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Failed to save exam results.');
+            }
+        } catch (error) {
+            console.error('Error submitting exam:', error);
+            alert(error.message || 'Unable to save exam results. Please try again.');
+        }
         
         showResult();
     }
@@ -1395,6 +1575,10 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function updateTimer() {
+        if (!examStarted || examSubmitted) {
+            return;
+        }
+
         if (questions[current]) {
             const currentTypeId = questions[current].dataset.type;
             updateTimerForQuestionType(currentTypeId);
@@ -1427,18 +1611,19 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-    // Initialize - set current question type and start timer
-    if (questions[0]) {
-        currentQuestionTypeId = questions[0].dataset.type;
-        const initialTimerMinutes = parseInt(questions[0].dataset.timer) || null;
-        if (initialTimerMinutes && questionTypeTimers[currentQuestionTypeId]) {
-            questionTypeStartTimes[currentQuestionTypeId] = Date.now();
-            localStorage.setItem(`quizStartTime_${currentQuestionTypeId}`, questionTypeStartTimes[currentQuestionTypeId]);
-        }
+    function startExam() {
+        examStarted = true;
+        startTime = Date.now();
+        localStorage.setItem("quizStartTime", startTime);
+        current = 0;
+        currentQuestionTypeId = null;
+        timeSpentByType = {};
+        typeStartTimes = {};
+        document.getElementById('examineeModal').style.display = 'none';
+        document.getElementById('examLayout').style.display = 'flex';
+        showQuestion(0);
+        timerIntervalId = setInterval(updateTimer, 1000);
     }
-    
-    showQuestion(0);
-    setInterval(updateTimer, 1000);
     
     // Audio control functions
     window.toggleAudio = function(audioId, button) {
@@ -1499,36 +1684,54 @@ document.addEventListener("DOMContentLoaded", function () {
     
     // Make functions globally accessible
     window.previousQuestion = function() {
-        if (current > 0) {
-            current--;
-            showQuestion(current);
-        }
+        previousQuestion();
     };
     
     window.nextQuestion = function() {
-        if (current < totalQuestions - 1) {
-            current++;
-            showQuestion(current);
-        }
+        nextQuestion();
     };
-    
-    window.submitExam = function() {
-        if (!confirm("Are you sure you want to submit the exam? You cannot change your answers after submission.")) {
-            return;
-        }
-        
-        // Calculate score
-        score = 0;
-        questions.forEach((q, index) => {
-            const correctAnswer = q.dataset.correct;
-            const userAnswer = answers[index];
-            if (userAnswer && userAnswer === correctAnswer) {
-                score++;
+
+    window.switchToQuestionType = switchToQuestionType;
+    window.submitExam = submitExam;
+
+    document.getElementById('examineeForm').addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        const startButton = document.getElementById('btnStartExam');
+        startButton.disabled = true;
+
+        try {
+            const response = await fetch("{{ route('exam.start') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({
+                    examinee_name: document.getElementById('examinee_name').value,
+                    examinee_email: document.getElementById('examinee_email').value,
+                    examinee_phone: document.getElementById('examinee_phone').value,
+                    examinee_notes: document.getElementById('examinee_notes').value,
+                    book_id: {{ $book_id }},
+                })
+            });
+
+            const data = await response.json();
+            if (!response.ok || !data.success || !data.exam_attempt_id) {
+                throw new Error(data.message || 'Failed to start exam. Please try again.');
             }
-        });
-        
-        showResult();
-    };
+
+            examAttemptId = data.exam_attempt_id;
+            startExam();
+        } catch (error) {
+            console.error('Error starting exam:', error);
+            alert(error.message || 'Unable to start exam. Please try again.');
+            startButton.disabled = false;
+        }
+    });
+
+    document.getElementById('examineeModal').style.display = 'block';
 });
 </script>
 
