@@ -713,8 +713,8 @@
                         $subSectionPages = $subSectionGroup['pages'];
                         $shouldGroupOnSamePage = false;
                         
-                        if ($subSection && $subSection->count > 0) {
-                            // Always group if sub-section has a count
+                        if ($subSection) {
+                            // Every sub-section is a separate page, with all of its questions together.
                             $shouldGroupOnSamePage = true;
                         } elseif (!$subSection) {
                             // If no sub-section, check if question type has count
@@ -1183,20 +1183,29 @@ document.addEventListener("DOMContentLoaded", function () {
     
     function restoreSelectedAnswer(index) {
         const question = questions[index];
-        const selectedValue = answers[index];
-        
-        // Clear all selections
-        question.querySelectorAll(".option-item").forEach(item => {
-            item.classList.remove("selected");
-        });
-        
-        // Restore selection if exists
-        if (selectedValue) {
-            const selectedOption = question.querySelector(`[data-value="${selectedValue}"]`);
-            if (selectedOption) {
-                selectedOption.classList.add("selected");
-            }
+        if (!question) {
+            return;
         }
+
+        const questionItems = question.classList.contains('sub-section-group')
+            ? question.querySelectorAll('.question-item')
+            : [question];
+
+        questionItems.forEach((questionItem) => {
+            const questionIndex = parseInt(questionItem.dataset.index);
+            const selectedValue = Number.isInteger(questionIndex) ? answers[questionIndex] : null;
+
+            questionItem.querySelectorAll(".option-item").forEach(item => {
+                item.classList.remove("selected");
+            });
+
+            if (selectedValue) {
+                const selectedOption = questionItem.querySelector(`[data-value="${selectedValue}"]`);
+                if (selectedOption) {
+                    selectedOption.classList.add("selected");
+                }
+            }
+        });
     }
     
     function selectAnswer(questionIndex, value) {

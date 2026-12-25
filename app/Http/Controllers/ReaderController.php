@@ -61,7 +61,7 @@ public function index(Request $request, $book_id)
         if ($subSections->isNotEmpty()) {
             // Process pages with sub-sections - limit to sub-section count
             foreach ($subSections as $subSection) {
-                // Limit query to sub-section count (for NAT Test: only fetch count specified)
+                // Each sub-section is one NAT page and contains only this sub-section's count.
                 $query = Page::where('book_id', $book_id)
                     ->where('type_id', $type->id)
                     ->where('sub_section_id', $subSection->id)
