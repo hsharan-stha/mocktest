@@ -42,6 +42,11 @@
             overflow: hidden;
             box-shadow: 2px 0 4px rgba(0,0,0,0.1);
             flex-shrink: 0;
+            transition: width 0.2s ease;
+        }
+
+        .exam-sidebar.collapsed {
+            width: 48px;
         }
         
         .sidebar-header {
@@ -49,6 +54,40 @@
             border-bottom: 2px solid #0066cc;
             background: linear-gradient(135deg, #0066cc 0%, #0088ff 100%);
             color: white;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .sidebar-header-text {
+            min-width: 0;
+        }
+
+        .sidebar-toggle {
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            border: 1px solid rgba(255,255,255,0.7);
+            border-radius: 4px;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .exam-sidebar.collapsed .sidebar-header {
+            padding: 10px 8px;
+            justify-content: center;
+        }
+
+        .exam-sidebar.collapsed .sidebar-header-text,
+        .exam-sidebar.collapsed .question-type-tabs {
+            display: none;
         }
         
         .sidebar-title {
@@ -738,6 +777,10 @@
                 width: 150px;
             }
 
+            .exam-sidebar.collapsed {
+                width: 48px;
+            }
+
             .exam-title {
                 font-size: 22px;
             }
@@ -787,12 +830,22 @@
                 flex-direction: column;
             }
             
-            .exam-sidebar {
+            .exam-sidebar,
+            .exam-sidebar.collapsed {
                 width: 100%;
                 max-height: none;
                 overflow: visible;
                 border-right: none;
                 border-bottom: 2px solid #e0e0e0;
+            }
+
+            .exam-sidebar.collapsed .sidebar-header-text {
+                display: block;
+            }
+
+            .exam-sidebar.collapsed .sidebar-header {
+                justify-content: space-between;
+                padding: 8px 12px;
             }
 
             .sidebar-header {
@@ -1130,10 +1183,13 @@
 
     <div class="exam-layout" id="examLayout" style="display: none;">
         <!-- Sidebar -->
-        <div class="exam-sidebar">
+        <div class="exam-sidebar collapsed" id="examSidebar">
             <div class="sidebar-header">
-                <div class="sidebar-title">Question Types</div>
-                <div class="sidebar-timer" id="sidebar-timer">Time Left: 20:00</div>
+                <div class="sidebar-header-text">
+                    <div class="sidebar-title">Question Types</div>
+                    <div class="sidebar-timer" id="sidebar-timer">Time Left: 20:00</div>
+                </div>
+                <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-expanded="false" aria-controls="questionTypeTabs" title="Expand question types">☰</button>
             </div>
             <div class="question-type-tabs" id="questionTypeTabs">
                 @foreach ($questionsByType as $index => $typeGroup)
@@ -2038,6 +2094,27 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
+    const examSidebar = document.getElementById('examSidebar');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+
+    function setSidebarCollapsed(collapsed) {
+        if (!examSidebar || !sidebarToggle) {
+            return;
+        }
+        examSidebar.classList.toggle('collapsed', collapsed);
+        sidebarToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        sidebarToggle.title = collapsed ? 'Expand question types' : 'Collapse question types';
+        sidebarToggle.textContent = collapsed ? '☰' : '⟨';
+    }
+
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', function() {
+            setSidebarCollapsed(!examSidebar.classList.contains('collapsed'));
+        });
+    }
+
+    setSidebarCollapsed(true);
+
     function startExam() {
         examStarted = true;
         startTime = Date.now();
@@ -2048,6 +2125,7 @@ document.addEventListener("DOMContentLoaded", function () {
         typeStartTimes = {};
         document.getElementById('examineeModal').style.display = 'none';
         document.getElementById('examLayout').style.display = 'flex';
+        setSidebarCollapsed(true);
         showQuestion(0);
         timerIntervalId = setInterval(updateTimer, 1000);
     }
