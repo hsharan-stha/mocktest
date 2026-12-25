@@ -395,8 +395,8 @@
             white-space: normal;
             overflow-wrap: break-word;
             word-wrap: break-word;
-            word-break: break-word;
-            hyphens: auto;
+            word-break: normal;
+            hyphens: none;
         }
 
         .option-text,
@@ -404,7 +404,8 @@
             white-space: normal !important;
             overflow-wrap: break-word;
             word-wrap: break-word;
-            word-break: break-word;
+            word-break: normal;
+            hyphens: none;
             max-width: 100%;
         }
 
@@ -660,7 +661,8 @@
             white-space: normal;
             overflow-wrap: break-word;
             word-wrap: break-word;
-            word-break: break-word;
+            word-break: normal;
+            hyphens: none;
         }
 
         .answer-value img {
