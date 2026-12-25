@@ -46,7 +46,7 @@
         }
 
         .exam-sidebar.collapsed {
-            width: 48px;
+            width: 96px;
         }
         
         .sidebar-header {
@@ -85,9 +85,38 @@
             justify-content: center;
         }
 
-        .exam-sidebar.collapsed .sidebar-header-text,
-        .exam-sidebar.collapsed .question-type-tabs {
+        .exam-sidebar.collapsed .sidebar-header-text {
             display: none;
+        }
+
+        .exam-sidebar.collapsed .question-type-tabs {
+            display: block;
+            overflow-y: auto;
+            padding: 6px 4px;
+        }
+
+        .exam-sidebar.collapsed .type-tab {
+            padding: 8px 4px;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.3;
+        }
+
+        .exam-sidebar.collapsed .type-tab > div {
+            white-space: normal;
+            overflow-wrap: break-word;
+            word-break: keep-all;
+        }
+
+        .exam-sidebar.collapsed .type-tab > div span,
+        .exam-sidebar.collapsed .type-tab-timer {
+            display: none;
+        }
+
+        .exam-sidebar.collapsed .type-tab-count {
+            float: none;
+            display: inline-block;
+            margin-top: 4px;
         }
         
         .sidebar-title {
@@ -778,7 +807,7 @@
             }
 
             .exam-sidebar.collapsed {
-                width: 48px;
+                width: 88px;
             }
 
             .exam-title {
@@ -841,6 +870,31 @@
 
             .exam-sidebar.collapsed .sidebar-header-text {
                 display: block;
+            }
+
+            .exam-sidebar.collapsed .question-type-tabs {
+                display: flex;
+            }
+
+            .exam-sidebar.collapsed .type-tab {
+                text-align: left;
+                font-size: 13px;
+                padding: 8px 12px;
+            }
+
+            .exam-sidebar.collapsed .type-tab > div span,
+            .exam-sidebar.collapsed .type-tab-timer {
+                display: inline;
+            }
+
+            .exam-sidebar.collapsed .type-tab-timer {
+                display: none;
+            }
+
+            .exam-sidebar.collapsed .type-tab-count {
+                float: none;
+                margin-left: 6px;
+                margin-top: 0;
             }
 
             .exam-sidebar.collapsed .sidebar-header {
@@ -1196,6 +1250,7 @@
                     <button class="type-tab {{ $index === 0 ? 'active' : '' }}" 
                             data-type="{{ $typeGroup['type']->id }}"
                             data-timer="{{ $typeGroup['type']->timer ?? '' }}"
+                            title="{{ $typeGroup['type']->type }}"
                             onclick="switchToQuestionType({{ $typeGroup['type']->id }})">
                         <div>
                             {{ $typeGroup['type']->type }}

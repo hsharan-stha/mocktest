@@ -40,7 +40,7 @@
         }
 
         .exam-sidebar.collapsed {
-            width: 48px;
+            width: 96px;
         }
         
         .sidebar-header {
@@ -79,9 +79,38 @@
             justify-content: center;
         }
 
-        .exam-sidebar.collapsed .sidebar-header-text,
-        .exam-sidebar.collapsed .question-type-tabs {
+        .exam-sidebar.collapsed .sidebar-header-text {
             display: none;
+        }
+
+        .exam-sidebar.collapsed .question-type-tabs {
+            display: block;
+            overflow-y: auto;
+            padding: 6px 4px;
+        }
+
+        .exam-sidebar.collapsed .type-tab {
+            padding: 8px 4px;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.3;
+        }
+
+        .exam-sidebar.collapsed .type-tab > div {
+            white-space: normal;
+            overflow-wrap: break-word;
+            word-break: keep-all;
+        }
+
+        .exam-sidebar.collapsed .type-tab > div span,
+        .exam-sidebar.collapsed .type-tab-timer {
+            display: none;
+        }
+
+        .exam-sidebar.collapsed .type-tab-count {
+            float: none;
+            display: inline-block;
+            margin-top: 4px;
         }
         
         .sidebar-title {
@@ -772,7 +801,7 @@
             }
 
             .exam-sidebar.collapsed {
-                width: 48px;
+                width: 88px;
             }
 
             .exam-title {
@@ -835,6 +864,31 @@
 
             .exam-sidebar.collapsed .sidebar-header-text {
                 display: block;
+            }
+
+            .exam-sidebar.collapsed .question-type-tabs {
+                display: flex;
+            }
+
+            .exam-sidebar.collapsed .type-tab {
+                text-align: left;
+                font-size: 13px;
+                padding: 8px 12px;
+            }
+
+            .exam-sidebar.collapsed .type-tab > div span,
+            .exam-sidebar.collapsed .type-tab-timer {
+                display: inline;
+            }
+
+            .exam-sidebar.collapsed .type-tab-timer {
+                display: none;
+            }
+
+            .exam-sidebar.collapsed .type-tab-count {
+                float: none;
+                margin-left: 6px;
+                margin-top: 0;
             }
 
             .exam-sidebar.collapsed .sidebar-header {
@@ -1149,17 +1203,17 @@
         <div class="sidebar-title">Question Types</div>
         <div class="sidebar-timer">Time Left: 19:46</div>
       </div>
-      <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-expanded="false" title="Expand question types">☰</button>
+      <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-expanded="false">☰</button>
     </div>
     <div class="question-type-tabs" id="questionTypeTabs">
-      <button class="type-tab active"><div>Q5 Vocabulary <span style="font-size:11px;color:#999;">(4 sections)</span></div><span class="type-tab-count">21</span><span class="type-tab-timer">Timer: 19:46</span></button>
-      <button class="type-tab"><div>Q5 Reading <span style="font-size:11px;color:#999;">(6 sections)</span></div><span class="type-tab-count">22</span><span class="type-tab-timer">Timer: 39:59</span></button>
-      <button class="type-tab"><div>Q5Listening <span style="font-size:11px;color:#999;">(4 sections)</span></div><span class="type-tab-count">24</span><span class="type-tab-timer">Timer: 29:30</span></button>
+      <button class="type-tab active" title="Q5 Vocabulary"><div>Q5 Vocabulary <span style="font-size:11px;color:#999;">(4 sections)</span></div><span class="type-tab-count">21</span><span class="type-tab-timer">Timer: 19:46</span></button>
+      <button class="type-tab" title="Q5 Reading"><div>Q5 Reading <span style="font-size:11px;color:#999;">(6 sections)</span></div><span class="type-tab-count">22</span><span class="type-tab-timer">Timer: 39:59</span></button>
+      <button class="type-tab" title="Q5Listening"><div>Q5Listening <span style="font-size:11px;color:#999;">(4 sections)</span></div><span class="type-tab-count">24</span><span class="type-tab-timer">Timer: 29:30</span></button>
     </div>
   </div>
   <div class="exam-main">
     <div class="exam-header"><div class="exam-header-content"><div class="exam-title">NAT Test - Exam</div><div class="timer-display">Time Left: 19:46</div></div></div>
-    <div class="exam-container"><div class="question-container"><div class="question-number">Question 1</div><div class="question-text">Sidebar collapse preview</div></div></div>
+    <div class="exam-container"><div class="question-container"><div class="question-number">Question 1</div><div class="question-text">Collapsed sidebar still shows question types.</div></div></div>
   </div>
 </div>
 <script>
@@ -1172,11 +1226,15 @@ function setSidebarCollapsed(collapsed) {
 }
 sidebarToggle.addEventListener('click', () => setSidebarCollapsed(!examSidebar.classList.contains('collapsed')));
 setSidebarCollapsed(true);
-window.__sidebar = () => ({
-  collapsed: examSidebar.classList.contains('collapsed'),
-  width: Math.round(examSidebar.getBoundingClientRect().width),
-  tabsVisible: getComputedStyle(document.getElementById('questionTypeTabs')).display !== 'none',
-  titleVisible: getComputedStyle(document.querySelector('.sidebar-header-text')).display !== 'none'
-});
+window.__sidebar = () => {
+  const tabs = [...document.querySelectorAll('.type-tab')];
+  return {
+    collapsed: examSidebar.classList.contains('collapsed'),
+    width: Math.round(examSidebar.getBoundingClientRect().width),
+    tabsVisible: getComputedStyle(document.getElementById('questionTypeTabs')).display !== 'none',
+    typeNames: tabs.map(t => t.innerText.replace(/\s+/g,' ').trim()),
+    typeVisible: tabs.every(t => t.getBoundingClientRect().height > 0 && getComputedStyle(t).display !== 'none')
+  };
+};
 </script>
 </body></html>
