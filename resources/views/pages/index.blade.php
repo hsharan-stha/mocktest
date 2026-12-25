@@ -1,4 +1,169 @@
 <x-app-layout>
+    <style>
+        .pages-filter-bar {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 18px 18px;
+        }
+        .dark .pages-filter-bar {
+            background: #111827;
+            border-color: #374151;
+        }
+        .pages-filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .pages-filter-heading {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .pages-filter-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #e0e7ff;
+            color: #4338ca;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .pages-filter-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+        .pages-filter-heading h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #0f172a;
+            line-height: 1.3;
+        }
+        .dark .pages-filter-heading h3 {
+            color: #f8fafc;
+        }
+        .pages-filter-heading p {
+            margin: 2px 0 0;
+            font-size: 13px;
+            color: #64748b;
+        }
+        .pages-filter-count {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 13px;
+            color: #475569;
+            white-space: nowrap;
+        }
+        .dark .pages-filter-count {
+            background: #1f2937;
+            border-color: #374151;
+            color: #cbd5e1;
+        }
+        .pages-filter-count strong {
+            color: #0f172a;
+        }
+        .dark .pages-filter-count strong {
+            color: #f8fafc;
+        }
+        .pages-filter-controls {
+            display: grid;
+            grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) auto;
+            gap: 12px;
+            align-items: end;
+        }
+        .pages-filter-field label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+        .pages-filter-field select {
+            width: 100%;
+            height: 42px;
+            padding: 0 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #fff;
+            color: #0f172a;
+            font-size: 14px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .dark .pages-filter-field select {
+            background: #1f2937;
+            border-color: #4b5563;
+            color: #f8fafc;
+        }
+        .pages-filter-field select:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+        .pages-filter-field select:disabled {
+            background: #f1f5f9;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+        .dark .pages-filter-field select:disabled {
+            background: #111827;
+            color: #6b7280;
+        }
+        .pages-filter-actions button {
+            height: 42px;
+            padding: 0 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #fff;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .pages-filter-actions button:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+        }
+        .dark .pages-filter-actions button {
+            background: #1f2937;
+            border-color: #4b5563;
+            color: #e5e7eb;
+        }
+        .page-serial {
+            min-width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            background: #eef2ff;
+            color: #3730a3;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        @media (max-width: 768px) {
+            .pages-filter-header,
+            .pages-filter-controls {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .pages-filter-count {
+                align-self: flex-start;
+            }
+            .pages-filter-actions button {
+                width: 100%;
+            }
+        }
+    </style>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
             {{ __('Pages of') }} {{ $book->name }}
@@ -25,56 +190,57 @@
             @endif
 
             <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg p-6 mb-5">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                    <div>
-                        <label for="pages_filter_type_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                            Filter by Question Type
-                        </label>
-                        <select
-                            id="pages_filter_type_id"
-                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-gray-100"
-                        >
-                            <option value="">All question types</option>
-                            <option value="none">No question type</option>
-                            @foreach($questionTypes as $questionType)
-                                <option value="{{ $questionType->id }}">
-                                    {{ $questionType->type }} ({{ $questionType->typecode }})
-                                </option>
-                            @endforeach
-                        </select>
+                <div class="pages-filter-bar">
+                    <div class="pages-filter-header">
+                        <div class="pages-filter-heading">
+                            <span class="pages-filter-icon" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 4.5h18M6.75 12h10.5M10.5 19.5h3" />
+                                </svg>
+                            </span>
+                            <div>
+                                <h3>Filter questions</h3>
+                                <p>Choose a question type, then a sub-section if needed.</p>
+                            </div>
+                        </div>
+                        <div class="pages-filter-count">
+                            Showing <strong id="pages-visible-count">{{ $pages->count() }}</strong> of {{ $pages->count() }}
+                        </div>
                     </div>
-                    <div>
-                        <label for="pages_filter_sub_section_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                            Filter by Sub-Section
-                        </label>
-                        <select
-                            id="pages_filter_sub_section_id"
-                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-gray-100"
-                        >
-                            <option value="">All sub-sections</option>
-                        </select>
-                    </div>
-                    <div class="flex items-end">
-                        <button
-                            type="button"
-                            id="pages_filter_clear"
-                            class="w-full md:w-auto bg-gray-600 hover:bg-gray-700 text-white font-medium py-2 px-4 rounded"
-                        >
-                            Clear filters
-                        </button>
+                    <div class="pages-filter-controls">
+                        <div class="pages-filter-field">
+                            <label for="pages_filter_type_id">Question type</label>
+                            <select id="pages_filter_type_id">
+                                <option value="">All question types</option>
+                                <option value="none">No question type</option>
+                                @foreach($questionTypes as $questionType)
+                                    <option value="{{ $questionType->id }}">
+                                        {{ $questionType->type }} ({{ $questionType->typecode }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="pages-filter-field">
+                            <label for="pages_filter_sub_section_id">Sub-section</label>
+                            <select id="pages_filter_sub_section_id" disabled>
+                                <option value="">All sub-sections</option>
+                            </select>
+                        </div>
+                        <div class="pages-filter-actions">
+                            <button type="button" id="pages_filter_clear">
+                                Clear filters
+                            </button>
+                        </div>
                     </div>
                 </div>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">
-                    Showing <span id="pages-visible-count">{{ $pages->count() }}</span> of {{ $pages->count() }} pages
-                </p>
-                <ul class="space-y-3 mt-2" id="pages-list">
+                <ul class="space-y-3 mt-4" id="pages-list">
                     @forelse($pages as $page)
                         <li
                             class="page-item flex justify-between items-center border-b pb-2"
                             data-type-id="{{ $page->type_id ?? '' }}"
                             data-sub-section-id="{{ $page->sub_section_id ?? '' }}"
                         >
-                            <span class="text-white">{{ $loop->iteration }}</span>
+                            <span class="page-serial">{{ $loop->iteration }}</span>
                             <div class="flex-1 ml-4">
                                 <span class="text-blue-600 hover:underline dark:text-blue-400 cursor-pointer">
                                     Page {{ $page->pageno }}: {{ $page->question ?? 'No Question' }}
@@ -523,8 +689,11 @@
 
             if (!questionTypeId || questionTypeId === 'none') {
                 pagesFilterSubSectionSelect.value = '';
+                pagesFilterSubSectionSelect.disabled = true;
                 return;
             }
+
+            pagesFilterSubSectionSelect.disabled = false;
 
             const subSections = questionTypeSubSections[questionTypeId] || [];
             pagesFilterSubSectionSelect.insertAdjacentHTML('beforeend', '<option value="none">No sub-section</option>');
@@ -571,6 +740,10 @@
                 item.style.display = isVisible ? '' : 'none';
                 if (isVisible) {
                     visibleCount += 1;
+                    const serialEl = item.querySelector('.page-serial');
+                    if (serialEl) {
+                        serialEl.textContent = String(visibleCount);
+                    }
                 }
             });
 
