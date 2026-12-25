@@ -33,6 +33,14 @@ public function index(Request $request, $book_id)
         abort(403, 'Access denied. Your reading quota is finished or payment not found.');
     }
 
+    $paidDetails = PurchaseDetail::query()
+        ->where('book_id', $book_id)
+        ->where('user_id', $userId)
+        ->whereHas('purchase', fn($q) => $q->where('is_paid', true));
+    $originalQuantity = (int) $paidDetails->sum(DB::raw('COALESCE(original_quantity, quantity)'));
+    $remainingQuantity = (int) $paidDetails->sum('quantity');
+    $attemptIndex = max(0, $originalQuantity - $remainingQuantity);
+
     // --- Fetch questions grouped by question type ---
     $questionTypes = QuestionType::orderBy('order')->get();
     
@@ -56,19 +64,24 @@ public function index(Request $request, $book_id)
                 // Each sub-section is one NAT page and contains only this sub-section's count.
                 $query = Page::where('book_id', $book_id)
                     ->where('type_id', $type->id)
-                    ->where('sub_section_id', $subSection->id)
-                    ->inRandomOrder();
-                
-                // Limit to sub-section count if specified
-                if (($subSection->count ?? 0) > 0) {
-                    $query->limit($subSection->count);
-                }
-                
-                $subSectionPages = $query->get();
+                    ->where('sub_section_id', $subSection->id);
+                $this->applyQuestionOrder($query, $type);
+
+                $subSectionPages = $this->selectQuestionBatch(
+                    $query->get(),
+                    (int) ($subSection->count ?? 0),
+                    $attemptIndex,
+                    $this->isListeningType($type)
+                );
                 
                 if ($subSectionPages->isNotEmpty()) {
                     // For NAT Test: Use the limited questions directly (one page per sub-section)
-                    $shuffledPages = $this->shufflePageOptions($subSectionPages->all(), $type, $questionIndex);
+                    $shuffledPages = $this->shufflePageOptions(
+                        $subSectionPages->all(),
+                        $type,
+                        $questionIndex,
+                        !$this->isListeningType($type)
+                    );
                     $allShuffledPages[] = [
                         'sub_section' => $subSection,
                         'pages' => $shuffledPages,
@@ -80,46 +93,66 @@ public function index(Request $request, $book_id)
             // Treat pages with no section, or a section not configured for this
             // question type, as unsectioned so they are not silently omitted.
             $configuredSubSectionIds = $subSections->pluck('id');
-            $pagesWithoutSubSection = Page::where('book_id', $book_id)
+            $unsectionedQuery = Page::where('book_id', $book_id)
                 ->where('type_id', $type->id)
                 ->where(function ($query) use ($configuredSubSectionIds) {
                     $query->whereNull('sub_section_id')
                         ->orWhereNotIn('sub_section_id', $configuredSubSectionIds);
-                })
-                ->inRandomOrder()
-                ->get();
+                });
+            $this->applyQuestionOrder($unsectionedQuery, $type);
+            $pagesWithoutSubSection = $unsectionedQuery->get();
             
             if ($pagesWithoutSubSection->isNotEmpty()) {
-                // Chunk by question type count
-                $chunkSize = ($type->count ?? 0) > 0 ? $type->count : count($pagesWithoutSubSection);
-                $chunks = $pagesWithoutSubSection->chunk($chunkSize);
-                
-                foreach ($chunks as $chunk) {
-                    $shuffledPages = $this->shufflePageOptions($chunk->all(), $type, $questionIndex);
+                if ($this->isListeningType($type)) {
+                    $selectedPages = $this->selectQuestionBatch(
+                        $pagesWithoutSubSection,
+                        (int) ($type->count ?? 0),
+                        $attemptIndex,
+                        true
+                    );
+                    $preparedPages = $this->shufflePageOptions($selectedPages->all(), $type, $questionIndex, false);
                     $allShuffledPages[] = [
                         'sub_section' => null,
-                        'pages' => $shuffledPages,
+                        'pages' => $preparedPages,
                     ];
-                    $allPages = array_merge($allPages, $shuffledPages);
+                    $allPages = array_merge($allPages, $preparedPages);
+                } else {
+                    // Chunk by question type count
+                    $chunkSize = ($type->count ?? 0) > 0 ? $type->count : count($pagesWithoutSubSection);
+                    $chunks = $pagesWithoutSubSection->chunk($chunkSize);
+                    
+                    foreach ($chunks as $chunk) {
+                        $shuffledPages = $this->shufflePageOptions($chunk->all(), $type, $questionIndex);
+                        $allShuffledPages[] = [
+                            'sub_section' => null,
+                            'pages' => $shuffledPages,
+                        ];
+                        $allPages = array_merge($allPages, $shuffledPages);
+                    }
                 }
             }
         } else {
             // No sub-sections - use question type count as primary
             // For SSW: Limit to question type count, don't chunk
             $query = Page::where('book_id', $book_id)
-                ->where('type_id', $type->id)
-                ->inRandomOrder();
-            
-            // Limit to question type count if specified
-            if (($type->count ?? 0) > 0) {
-                $query->limit($type->count);
-            }
-            
-            $typePages = $query->get();
+                ->where('type_id', $type->id);
+            $this->applyQuestionOrder($query, $type);
+
+            $typePages = $this->selectQuestionBatch(
+                $query->get(),
+                (int) ($type->count ?? 0),
+                $attemptIndex,
+                $this->isListeningType($type)
+            );
             
             if ($typePages->isNotEmpty()) {
                 // For SSW: Don't chunk, just use the limited questions directly
-                $shuffledPages = $this->shufflePageOptions($typePages->all(), $type, $questionIndex);
+                $shuffledPages = $this->shufflePageOptions(
+                    $typePages->all(),
+                    $type,
+                    $questionIndex,
+                    !$this->isListeningType($type)
+                );
                 $allShuffledPages[] = [
                     'sub_section' => null,
                     'pages' => $shuffledPages,
@@ -214,9 +247,45 @@ public function index(Request $request, $book_id)
         ]);
     }
 
-    private function shufflePageOptions($pages, $type, &$questionIndex)
+    private function isListeningType($type): bool
     {
-        return collect($pages)->map(function ($page) use (&$questionIndex, $type) {
+        $haystack = strtolower(trim(($type->type ?? '') . ' ' . ($type->typecode ?? '')));
+
+        return str_contains($haystack, 'listen');
+    }
+
+    private function applyQuestionOrder($query, $type)
+    {
+        if ($this->isListeningType($type)) {
+            $query->orderBy('pageno')->orderBy('id');
+            return $query;
+        }
+
+        $query->inRandomOrder();
+
+        return $query;
+    }
+
+    private function selectQuestionBatch($pages, int $limit, int $attemptIndex, bool $sequential)
+    {
+        $pages = collect($pages)->values();
+
+        if (!$sequential) {
+            return $limit > 0 ? $pages->take($limit)->values() : $pages;
+        }
+
+        if ($limit <= 0 || $pages->isEmpty()) {
+            return $pages;
+        }
+
+        $offset = ($attemptIndex * $limit) % $pages->count();
+
+        return $pages->slice($offset, $limit)->values();
+    }
+
+    private function shufflePageOptions($pages, $type, &$questionIndex, $shuffleOptions = true)
+    {
+        return collect($pages)->map(function ($page) use (&$questionIndex, $type, $shuffleOptions) {
             // Get all non-empty options
             $options = [];
             
@@ -233,8 +302,10 @@ public function index(Request $request, $book_id)
                 $options[] = ['text' => $page->option4, 'original' => 4];
             }
             
-            // Shuffle options
-            shuffle($options);
+            // Shuffle options except for listening questions
+            if ($shuffleOptions) {
+                shuffle($options);
+            }
             
             // Find the new position of the correct answer
             $newCorrectAnswer = null;
