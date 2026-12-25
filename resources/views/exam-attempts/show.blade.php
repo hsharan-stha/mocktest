@@ -177,25 +177,25 @@
                                     <div class="space-y-1">
                                         @if($answer->option1)
                                             <div class="text-sm {{ $answer->correct_answer == '1' ? 'font-bold text-green-600 dark:text-green-400' : '' }}">
-                                                A. {{ $answer->option1 }}
+                                                A. {!! $answer->option1 !!}
                                                 @if($answer->correct_answer == '1') ✓ @endif
                                             </div>
                                         @endif
                                         @if($answer->option2)
                                             <div class="text-sm {{ $answer->correct_answer == '2' ? 'font-bold text-green-600 dark:text-green-400' : '' }}">
-                                                B. {{ $answer->option2 }}
+                                                B. {!! $answer->option2 !!}
                                                 @if($answer->correct_answer == '2') ✓ @endif
                                             </div>
                                         @endif
                                         @if($answer->option3)
                                             <div class="text-sm {{ $answer->correct_answer == '3' ? 'font-bold text-green-600 dark:text-green-400' : '' }}">
-                                                C. {{ $answer->option3 }}
+                                                C. {!! $answer->option3 !!}
                                                 @if($answer->correct_answer == '3') ✓ @endif
                                             </div>
                                         @endif
                                         @if($answer->option4)
                                             <div class="text-sm {{ $answer->correct_answer == '4' ? 'font-bold text-green-600 dark:text-green-400' : '' }}">
-                                                D. {{ $answer->option4 }}
+                                                D. {!! $answer->option4 !!}
                                                 @if($answer->correct_answer == '4') ✓ @endif
                                             </div>
                                         @endif

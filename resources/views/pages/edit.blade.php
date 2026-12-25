@@ -88,60 +88,56 @@
                                 <label for="option1" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                     Option 1 <span class="text-red-500">*</span>
                                 </label>
-                                <input
-                                    type="text"
+                                <textarea
                                     name="option1"
                                     id="option1"
+                                    rows="2"
                                     required
-                                    value="{{ old('option1', $page->option1) }}"
                                     class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-gray-100"
-                                    placeholder="Enter option 1"
-                                />
+                                    placeholder="Enter option 1 (HTML allowed)"
+                                >{{ old('option1', $page->option1) }}</textarea>
                             </div>
 
                             <div>
                                 <label for="option2" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                     Option 2 <span class="text-red-500">*</span>
                                 </label>
-                                <input
-                                    type="text"
+                                <textarea
                                     name="option2"
                                     id="option2"
+                                    rows="2"
                                     required
-                                    value="{{ old('option2', $page->option2) }}"
                                     class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-gray-100"
-                                    placeholder="Enter option 2"
-                                />
+                                    placeholder="Enter option 2 (HTML allowed)"
+                                >{{ old('option2', $page->option2) }}</textarea>
                             </div>
 
                             <div>
                                 <label for="option3" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                     Option 3 <span class="text-red-500">*</span>
                                 </label>
-                                <input
-                                    type="text"
+                                <textarea
                                     name="option3"
                                     id="option3"
+                                    rows="2"
                                     required
-                                    value="{{ old('option3', $page->option3) }}"
                                     class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-gray-100"
-                                    placeholder="Enter option 3"
-                                />
+                                    placeholder="Enter option 3 (HTML allowed)"
+                                >{{ old('option3', $page->option3) }}</textarea>
                             </div>
 
                             <div>
                                 <label for="option4" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                     Option 4 <span class="text-red-500">*</span>
                                 </label>
-                                <input
-                                    type="text"
+                                <textarea
                                     name="option4"
                                     id="option4"
+                                    rows="2"
                                     required
-                                    value="{{ old('option4', $page->option4) }}"
                                     class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-gray-100"
-                                    placeholder="Enter option 4"
-                                />
+                                    placeholder="Enter option 4 (HTML allowed)"
+                                >{{ old('option4', $page->option4) }}</textarea>
                             </div>
                         </div>
 

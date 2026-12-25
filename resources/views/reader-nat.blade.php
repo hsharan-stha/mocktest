@@ -32,7 +32,7 @@
         
         /* Sidebar */
         .exam-sidebar {
-            width: 250px;
+            width: 300px;
             background-color: #fff;
             border-right: 2px solid #e0e0e0;
             display: flex;
@@ -49,13 +49,13 @@
         }
         
         .sidebar-title {
-            font-size: 18px;
+            font-size: 24px;
             font-weight: bold;
             margin-bottom: 5px;
         }
         
         .sidebar-timer {
-            font-size: 14px;
+            font-size: 18px;
             opacity: 0.9;
         }
         
@@ -75,7 +75,7 @@
             cursor: pointer;
             transition: all 0.2s ease;
             color: #333;
-            font-size: 14px;
+            font-size: 20px;
             font-weight: 500;
         }
         
@@ -97,13 +97,13 @@
             color: white;
             padding: 2px 8px;
             border-radius: 12px;
-            font-size: 12px;
+            font-size: 16px;
             font-weight: normal;
         }
         
         .type-tab-timer {
             display: block;
-            font-size: 11px;
+            font-size: 15px;
             color: #666;
             margin-top: 4px;
             font-weight: normal;
@@ -130,7 +130,7 @@
         .exam-header {
             background-color: #fff;
             border-bottom: 3px solid #0066cc;
-            padding: 15px 20px;
+            padding: 18px 24px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
             flex-shrink: 0;
         }
@@ -144,13 +144,13 @@
         }
         
         .exam-title {
-            font-size: 20px;
+            font-size: 26px;
             font-weight: bold;
             color: #0066cc;
         }
         
         .timer-display {
-            font-size: 18px;
+            font-size: 24px;
             font-weight: bold;
             color: #d32f2f;
             background-color: #fff3cd;
@@ -177,7 +177,7 @@
             box-shadow: 0 1px 3px rgba(0,0,0,0.1);
             flex: 1;
             overflow-y: auto;
-            overflow-x: hidden;
+            overflow-x: auto;
             display: flex;
             flex-direction: column;
             min-height: 0;
@@ -228,6 +228,13 @@
             word-wrap: break-word;
             overflow-wrap: break-word;
         }
+
+        .question-text img {
+            width: auto;
+            height: auto;
+            max-width: none;
+            max-height: none;
+        }
         
         /* Question Media */
         .question-media {
@@ -241,11 +248,14 @@
         .question-image-container {
             text-align: center;
             margin: 20px 0;
+            overflow-x: auto;
         }
         
         .question-image {
-            max-width: 100%;
-            max-height: 400px;
+            width: auto;
+            height: auto;
+            max-width: none;
+            max-height: none;
             border-radius: 8px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
             border: 2px solid #e0e0e0;
@@ -361,11 +371,24 @@
             color: #333;
             line-height: 1.6;
         }
+
+        .option-text img {
+            width: auto;
+            height: auto;
+            max-width: none;
+            max-height: none;
+            vertical-align: middle;
+        }
+
+        .option-text p,
+        .option-text div {
+            margin: 0;
+        }
         
         /* Navigation */
         .navigation-section {
             background-color: #fff;
-            padding: 15px 20px;
+            padding: 18px 24px;
             border-radius: 5px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.15);
             display: flex;
@@ -379,10 +402,16 @@
             bottom: 0;
             z-index: 10;
         }
+
+        #question-indicator {
+            font-size: 22px;
+            font-weight: bold;
+            color: #666;
+        }
         
         .nav-button {
-            padding: 12px 30px;
-            font-size: 16px;
+            padding: 14px 32px;
+            font-size: 22px;
             font-weight: bold;
             border: none;
             border-radius: 5px;
@@ -619,7 +648,7 @@
             
             .exam-sidebar {
                 width: 100%;
-                max-height: 200px;
+                max-height: 240px;
                 border-right: none;
                 border-bottom: 2px solid #e0e0e0;
             }
@@ -679,13 +708,13 @@
             padding: 30px;
             border: 1px solid #ddd;
             width: 90%;
-            max-width: 600px;
+            max-width: 680px;
             border-radius: 8px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
 
         .examinee-modal-header {
-            font-size: 24px;
+            font-size: 30px;
             font-weight: bold;
             margin-bottom: 20px;
             color: #2d3748;
@@ -701,16 +730,17 @@
             display: block;
             margin-bottom: 8px;
             font-weight: 600;
+            font-size: 20px;
             color: #333;
         }
 
         .examinee-form-group input,
         .examinee-form-group textarea {
             width: 100%;
-            padding: 10px;
+            padding: 12px;
             border: 2px solid #ddd;
             border-radius: 4px;
-            font-size: 14px;
+            font-size: 18px;
             transition: border-color 0.2s;
         }
 
@@ -735,10 +765,10 @@
         .btn-start-exam {
             background-color: #F79D52;
             color: #fff;
-            padding: 12px 30px;
+            padding: 14px 32px;
             border: none;
             border-radius: 4px;
-            font-size: 16px;
+            font-size: 20px;
             font-weight: bold;
             cursor: pointer;
             transition: background-color 0.2s;
@@ -798,7 +828,7 @@
                         <div>
                             {{ $typeGroup['type']->type }}
                             @if(count($typeGroup['sub_sections']) > 0)
-                                <span style="font-size: 11px; color: #999; font-weight: normal;">
+                                <span style="font-size: 15px; color: #999; font-weight: normal;">
                                     ({{ count($typeGroup['sub_sections']) }} {{ count($typeGroup['sub_sections']) == 1 ? 'section' : 'sections' }})
                                 </span>
                             @endif
@@ -930,7 +960,7 @@
                                             @foreach ($shuffledOptions as $i => $optionText)
                                                 <div class="option-item" data-value="{{ $i+1 }}">
                                                     <span class="option-label">{{ chr(65 + $i) }}.</span>
-                                                    <span class="option-text">{{ $optionText }}</span>
+                                                    <span class="option-text">{!! $optionText !!}</span>
                                                 </div>
                                             @endforeach
                                         @endif
@@ -1026,7 +1056,7 @@
                                         @foreach ($shuffledOptions as $i => $optionText)
                                             <div class="option-item" data-value="{{ $i+1 }}">
                                                 <span class="option-label">{{ chr(65 + $i) }}.</span>
-                                                <span class="option-text">{{ $optionText }}</span>
+                                                <span class="option-text">{!! $optionText !!}</span>
                                             </div>
                                         @endforeach
                                     @endif
@@ -1044,7 +1074,7 @@
         <!-- Navigation Section -->
         <div class="navigation-section">
             <button class="nav-button btn-previous" id="btn-previous" onclick="previousQuestion()" disabled>Previous</button>
-            <div id="question-indicator" style="font-weight: bold; color: #666;">
+            <div id="question-indicator">
                 Page 1
             </div>
             <button class="nav-button btn-next" id="btn-next" onclick="nextQuestion()">Next</button>
@@ -1407,10 +1437,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 selected_answer: userAnswer,
                 correct_answer: correctAnswer,
                 is_correct: isCorrect,
-                option1: q.querySelector('[data-value="1"] .option-text')?.textContent.trim() || '',
-                option2: q.querySelector('[data-value="2"] .option-text')?.textContent.trim() || '',
-                option3: q.querySelector('[data-value="3"] .option-text')?.textContent.trim() || '',
-                option4: q.querySelector('[data-value="4"] .option-text')?.textContent.trim() || '',
+                option1: q.querySelector('[data-value="1"] .option-text')?.innerHTML.trim() || '',
+                option2: q.querySelector('[data-value="2"] .option-text')?.innerHTML.trim() || '',
+                option3: q.querySelector('[data-value="3"] .option-text')?.innerHTML.trim() || '',
+                option4: q.querySelector('[data-value="4"] .option-text')?.innerHTML.trim() || '',
                 question_number: Number(q.dataset.questionNumber),
             });
         });
@@ -1452,7 +1482,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function getOptionText(question, optionValue) {
         const optionItem = question.querySelector(`[data-value="${optionValue}"]`);
         if (optionItem) {
-            return optionItem.querySelector('.option-text').textContent.trim();
+            return optionItem.querySelector('.option-text').innerHTML.trim();
         }
         return '';
     }
@@ -1557,13 +1587,13 @@ document.addEventListener("DOMContentLoaded", function () {
                     <div class="answer-box your-answer-box">
                         <div class="answer-label your-answer-label">Your Answer</div>
                         <div class="answer-value">
-                            <strong>${item.userAnswerLabel}.</strong> ${escapeHtml(item.userAnswerText)}
+                            <strong>${item.userAnswerLabel}.</strong> ${item.userAnswer === '0' ? escapeHtml(item.userAnswerText) : item.userAnswerText}
                         </div>
                     </div>
                     <div class="answer-box correct-answer-box">
                         <div class="answer-label correct-answer-label">Correct Answer</div>
                         <div class="answer-value">
-                            <strong>${item.correctAnswerLabel}.</strong> ${escapeHtml(item.correctAnswerText)}
+                            <strong>${item.correctAnswerLabel}.</strong> ${item.correctAnswerText}
                         </div>
                     </div>
                 </div>

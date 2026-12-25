@@ -25,9 +25,55 @@
             @endif
 
             <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg p-6 mb-5">
-                <ul class="space-y-3 mt-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div>
+                        <label for="pages_filter_type_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Filter by Question Type
+                        </label>
+                        <select
+                            id="pages_filter_type_id"
+                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-gray-100"
+                        >
+                            <option value="">All question types</option>
+                            <option value="none">No question type</option>
+                            @foreach($questionTypes as $questionType)
+                                <option value="{{ $questionType->id }}">
+                                    {{ $questionType->type }} ({{ $questionType->typecode }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="pages_filter_sub_section_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Filter by Sub-Section
+                        </label>
+                        <select
+                            id="pages_filter_sub_section_id"
+                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-gray-100"
+                        >
+                            <option value="">All sub-sections</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button
+                            type="button"
+                            id="pages_filter_clear"
+                            class="w-full md:w-auto bg-gray-600 hover:bg-gray-700 text-white font-medium py-2 px-4 rounded"
+                        >
+                            Clear filters
+                        </button>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">
+                    Showing <span id="pages-visible-count">{{ $pages->count() }}</span> of {{ $pages->count() }} pages
+                </p>
+                <ul class="space-y-3 mt-2" id="pages-list">
                     @forelse($pages as $page)
-                        <li class="flex justify-between items-center border-b pb-2">
+                        <li
+                            class="page-item flex justify-between items-center border-b pb-2"
+                            data-type-id="{{ $page->type_id ?? '' }}"
+                            data-sub-section-id="{{ $page->sub_section_id ?? '' }}"
+                        >
                             <span class="text-white">{{ $loop->iteration }}</span>
                             <div class="flex-1 ml-4">
                                 <span class="text-blue-600 hover:underline dark:text-blue-400 cursor-pointer">
@@ -36,6 +82,11 @@
                                 @if($page->questionType)
                                     <span class="ml-2 text-xs px-2 py-1 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded">
                                         {{ $page->questionType->type }}
+                                    </span>
+                                @endif
+                                @if($page->subSection)
+                                    <span class="ml-2 text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded">
+                                        {{ $page->subSection->name }}
                                     </span>
                                 @endif
                             </div>
@@ -63,8 +114,9 @@
                             </div>
                         </li>
                     @empty
-                        <li class="text-gray-500">No pages found.</li>
+                        <li class="text-gray-500" id="pages-empty-default">No pages found.</li>
                     @endforelse
+                    <li class="text-gray-500 hidden" id="pages-filter-empty">No pages match this filter.</li>
                 </ul>
             </div>
 
@@ -97,60 +149,56 @@
                                 <label for="option1" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                     Option 1 <span class="text-red-500">*</span>
                                 </label>
-                                <input
-                                    type="text"
+                                <textarea
                                     name="option1"
                                     id="option1"
+                                    rows="2"
                                     required
-                                    value="{{ old('option1') }}"
                                     class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-gray-100"
-                                    placeholder="Enter option 1"
-                                />
+                                    placeholder="Enter option 1 (HTML allowed)"
+                                >{{ old('option1') }}</textarea>
                             </div>
 
                             <div>
                                 <label for="option2" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                     Option 2 <span class="text-red-500">*</span>
                                 </label>
-                                <input
-                                    type="text"
+                                <textarea
                                     name="option2"
                                     id="option2"
+                                    rows="2"
                                     required
-                                    value="{{ old('option2') }}"
                                     class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-gray-100"
-                                    placeholder="Enter option 2"
-                                />
+                                    placeholder="Enter option 2 (HTML allowed)"
+                                >{{ old('option2') }}</textarea>
                             </div>
 
                             <div>
                                 <label for="option3" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                     Option 3 <span class="text-red-500">*</span>
                                 </label>
-                                <input
-                                    type="text"
+                                <textarea
                                     name="option3"
                                     id="option3"
+                                    rows="2"
                                     required
-                                    value="{{ old('option3') }}"
                                     class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-gray-100"
-                                    placeholder="Enter option 3"
-                                />
+                                    placeholder="Enter option 3 (HTML allowed)"
+                                >{{ old('option3') }}</textarea>
                             </div>
 
                             <div>
                                 <label for="option4" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                     Option 4 <span class="text-red-500">*</span>
                                 </label>
-                                <input
-                                    type="text"
+                                <textarea
                                     name="option4"
                                     id="option4"
+                                    rows="2"
                                     required
-                                    value="{{ old('option4') }}"
                                     class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-gray-100"
-                                    placeholder="Enter option 4"
-                                />
+                                    placeholder="Enter option 4 (HTML allowed)"
+                                >{{ old('option4') }}</textarea>
                             </div>
                         </div>
 
@@ -392,12 +440,148 @@
         const typeIdSelect = document.getElementById('type_id');
         const subSectionContainer = document.getElementById('sub-section-container');
         const subSectionSelect = document.getElementById('sub_section_id');
+        const pagesFilterTypeSelect = document.getElementById('pages_filter_type_id');
+        const pagesFilterSubSectionSelect = document.getElementById('pages_filter_sub_section_id');
+        const pagesFilterClearButton = document.getElementById('pages_filter_clear');
+        const pagesVisibleCount = document.getElementById('pages-visible-count');
+        const pagesFilterEmpty = document.getElementById('pages-filter-empty');
+        const pageItems = Array.from(document.querySelectorAll('.page-item'));
+        const questionForm = document.getElementById('questionForm');
+        const bookId = {{ $book->id }};
+        const cacheKey = `mocktest_pages_ui_${bookId}`;
+        const hasOldInput = {{ old('type_id') || old('sub_section_id') || $errors->any() ? 'true' : 'false' }};
+        const oldSubSectionId = @json(old('sub_section_id'));
+        const questionTypeSubSections = @json($questionTypes->mapWithKeys(function ($questionType) {
+            return [$questionType->id => $questionType->subSections->map(function ($subSection) {
+                return ['id' => $subSection->id, 'name' => $subSection->name];
+            })->values()];
+        }));
         const originalTypeOptions = Array.from(typeIdSelect?.options || []).map(option => ({
             value: option.value,
             text: option.text,
             searchText: option.dataset.searchText || '',
             categoryId: option.dataset.categoryId || ''
         }));
+        let restoringUi = false;
+        let scrollSaveTimer = null;
+
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+
+        function readCache() {
+            try {
+                return JSON.parse(localStorage.getItem(cacheKey) || '{}') || {};
+            } catch (error) {
+                return {};
+            }
+        }
+
+        function writeCache(partial) {
+            const next = Object.assign({}, readCache(), partial);
+            localStorage.setItem(cacheKey, JSON.stringify(next));
+        }
+
+        function saveScrollPosition() {
+            if (restoringUi) {
+                return;
+            }
+
+            writeCache({
+                scrollY: window.scrollY || window.pageYOffset || 0
+            });
+        }
+
+        function restoreScrollPosition() {
+            const cache = readCache();
+            if (typeof cache.scrollY === 'number') {
+                window.scrollTo(0, cache.scrollY);
+            }
+        }
+
+        function saveUiCache() {
+            if (restoringUi) {
+                return;
+            }
+
+            writeCache({
+                filterTypeId: pagesFilterTypeSelect?.value || '',
+                filterSubSectionId: pagesFilterSubSectionSelect?.value || '',
+                formCategoryId: categoryFilterSelect?.value || '',
+                formTypeId: typeIdSelect?.value || '',
+                formSubSectionId: subSectionSelect?.value || '',
+                scrollY: window.scrollY || window.pageYOffset || 0
+            });
+        }
+
+        function populateFilterSubSections(questionTypeId, selectedSubSectionId) {
+            if (!pagesFilterSubSectionSelect) {
+                return;
+            }
+
+            pagesFilterSubSectionSelect.innerHTML = '<option value="">All sub-sections</option>';
+
+            if (!questionTypeId || questionTypeId === 'none') {
+                pagesFilterSubSectionSelect.value = '';
+                return;
+            }
+
+            const subSections = questionTypeSubSections[questionTypeId] || [];
+            pagesFilterSubSectionSelect.insertAdjacentHTML('beforeend', '<option value="none">No sub-section</option>');
+
+            subSections.forEach(subSection => {
+                const option = document.createElement('option');
+                option.value = String(subSection.id);
+                option.textContent = subSection.name;
+                pagesFilterSubSectionSelect.appendChild(option);
+            });
+
+            if (selectedSubSectionId) {
+                pagesFilterSubSectionSelect.value = selectedSubSectionId;
+                if (pagesFilterSubSectionSelect.value !== String(selectedSubSectionId)) {
+                    pagesFilterSubSectionSelect.value = '';
+                }
+            }
+        }
+
+        function applyPagesFilter() {
+            const selectedTypeId = pagesFilterTypeSelect?.value || '';
+            const selectedSubSectionId = pagesFilterSubSectionSelect?.value || '';
+            let visibleCount = 0;
+
+            pageItems.forEach(item => {
+                const itemTypeId = item.dataset.typeId || '';
+                const itemSubSectionId = item.dataset.subSectionId || '';
+                let matchesType = true;
+                let matchesSubSection = true;
+
+                if (selectedTypeId === 'none') {
+                    matchesType = itemTypeId === '';
+                } else if (selectedTypeId) {
+                    matchesType = itemTypeId === selectedTypeId;
+                }
+
+                if (selectedSubSectionId === 'none') {
+                    matchesSubSection = itemSubSectionId === '';
+                } else if (selectedSubSectionId) {
+                    matchesSubSection = itemSubSectionId === selectedSubSectionId;
+                }
+
+                const isVisible = matchesType && matchesSubSection;
+                item.style.display = isVisible ? '' : 'none';
+                if (isVisible) {
+                    visibleCount += 1;
+                }
+            });
+
+            if (pagesVisibleCount) {
+                pagesVisibleCount.textContent = String(visibleCount);
+            }
+
+            if (pagesFilterEmpty) {
+                pagesFilterEmpty.classList.toggle('hidden', pageItems.length === 0 || visibleCount > 0);
+            }
+        }
 
         function filterQuestionTypes() {
             if (!typeIdSelect || !categoryFilterSelect) {
@@ -437,49 +621,131 @@
             }
         }
 
+        function loadFormSubSections(questionTypeId, selectedSubSectionId) {
+            subSectionSelect.innerHTML = '<option value="">Select sub-section (Optional)</option>';
+
+            if (!questionTypeId) {
+                subSectionContainer.style.display = 'none';
+                return Promise.resolve();
+            }
+
+            subSectionContainer.style.display = 'block';
+
+            return fetch(`{{ route('pages.get-sub-sections') }}?question_type_id=${questionTypeId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.length > 0) {
+                        data.forEach(subSection => {
+                            const option = document.createElement('option');
+                            option.value = subSection.id;
+                            option.textContent = subSection.name;
+                            if (selectedSubSectionId && String(selectedSubSectionId) === String(subSection.id)) {
+                                option.selected = true;
+                            }
+                            subSectionSelect.appendChild(option);
+                        });
+                    } else {
+                        subSectionSelect.innerHTML = '<option value="">No sub-sections available</option>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching sub-sections:', error);
+                    subSectionSelect.innerHTML = '<option value="">Error loading sub-sections</option>';
+                });
+        }
+
+        function restoreCachedUi() {
+            const cache = readCache();
+            restoringUi = true;
+
+            if (pagesFilterTypeSelect && cache.filterTypeId) {
+                pagesFilterTypeSelect.value = cache.filterTypeId;
+                if (pagesFilterTypeSelect.value !== String(cache.filterTypeId)) {
+                    pagesFilterTypeSelect.value = '';
+                }
+            }
+
+            populateFilterSubSections(pagesFilterTypeSelect?.value || '', cache.filterSubSectionId || '');
+            applyPagesFilter();
+
+            if (!hasOldInput) {
+                if (categoryFilterSelect && typeof cache.formCategoryId === 'string') {
+                    categoryFilterSelect.value = cache.formCategoryId;
+                }
+
+                filterQuestionTypes();
+
+                if (typeIdSelect && cache.formTypeId) {
+                    typeIdSelect.value = cache.formTypeId;
+                    if (typeIdSelect.value !== String(cache.formTypeId)) {
+                        typeIdSelect.value = '';
+                    }
+                }
+            } else {
+                filterQuestionTypes();
+            }
+
+            const selectedFormTypeId = typeIdSelect?.value || '';
+            const selectedFormSubSectionId = hasOldInput
+                ? (oldSubSectionId || '')
+                : (cache.formSubSectionId || '');
+
+            return loadFormSubSections(selectedFormTypeId, selectedFormSubSectionId).finally(() => {
+                restoringUi = false;
+                restoreScrollPosition();
+                requestAnimationFrame(() => {
+                    restoreScrollPosition();
+                    setTimeout(restoreScrollPosition, 50);
+                });
+            });
+        }
+
         categoryFilterSelect?.addEventListener('change', function() {
             filterQuestionTypes();
+            saveUiCache();
         });
 
         typeIdSelect?.addEventListener('change', function() {
-            const questionTypeId = this.value;
-            
-            // Clear sub-section select
-            subSectionSelect.innerHTML = '<option value="">Select sub-section (Optional)</option>';
-            
-            if (questionTypeId) {
-                // Show sub-section container
-                subSectionContainer.style.display = 'block';
-                
-                // Fetch sub-sections via AJAX
-                fetch(`{{ route('pages.get-sub-sections') }}?question_type_id=${questionTypeId}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.length > 0) {
-                            data.forEach(subSection => {
-                                const option = document.createElement('option');
-                                option.value = subSection.id;
-                                option.textContent = subSection.name;
-                                subSectionSelect.appendChild(option);
-                            });
-                        } else {
-                            subSectionSelect.innerHTML = '<option value="">No sub-sections available</option>';
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error fetching sub-sections:', error);
-                        subSectionSelect.innerHTML = '<option value="">Error loading sub-sections</option>';
-                    });
-            } else {
-                // Hide sub-section container if no question type selected
-                subSectionContainer.style.display = 'none';
-            }
+            loadFormSubSections(this.value, '').then(saveUiCache);
         });
 
-        // Trigger change event on page load if type_id is already selected
-        filterQuestionTypes();
-        if (typeIdSelect?.value) {
-            typeIdSelect.dispatchEvent(new Event('change'));
-        }
+        subSectionSelect?.addEventListener('change', saveUiCache);
+
+        pagesFilterTypeSelect?.addEventListener('change', function() {
+            populateFilterSubSections(this.value, '');
+            applyPagesFilter();
+            saveUiCache();
+        });
+
+        pagesFilterSubSectionSelect?.addEventListener('change', function() {
+            applyPagesFilter();
+            saveUiCache();
+        });
+
+        pagesFilterClearButton?.addEventListener('click', function() {
+            if (pagesFilterTypeSelect) {
+                pagesFilterTypeSelect.value = '';
+            }
+            populateFilterSubSections('', '');
+            applyPagesFilter();
+            saveUiCache();
+        });
+
+        questionForm?.addEventListener('submit', saveUiCache);
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', saveUiCache);
+        });
+
+        window.addEventListener('scroll', function() {
+            if (scrollSaveTimer) {
+                clearTimeout(scrollSaveTimer);
+            }
+            scrollSaveTimer = setTimeout(saveScrollPosition, 120);
+        }, { passive: true });
+
+        window.addEventListener('beforeunload', saveUiCache);
+        window.addEventListener('pagehide', saveUiCache);
+
+        restoreCachedUi();
     </script>
 </x-app-layout>

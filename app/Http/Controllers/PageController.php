@@ -16,8 +16,8 @@ class PageController extends Controller
 {
     public function index(Book $book)
     {
-        $pages = $book->pages()->with('questionType')->orderBy('pageno')->get();
-        $questionTypes = QuestionType::orderBy('order')->get();
+        $pages = $book->pages()->with(['questionType', 'subSection'])->orderBy('pageno')->get();
+        $questionTypes = QuestionType::with('subSections')->orderBy('order')->get();
         $categories = Category::orderBy('name')->get();
 
         return view('pages.index', compact('book', 'pages', 'questionTypes', 'categories'));
