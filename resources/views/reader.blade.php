@@ -806,9 +806,9 @@
 </head>
 <body>
     <!-- Examinee Information Modal -->
-    <div id="examineeModal" class="examinee-modal">
+    <div id="examineeModal" class="examinee-modal" style="display: block;" role="dialog" aria-modal="true" aria-labelledby="examineeModalTitle">
         <div class="examinee-modal-content">
-            <div class="examinee-modal-header">Examinee Information</div>
+            <div id="examineeModalTitle" class="examinee-modal-header">Examinee Information</div>
             <form id="examineeForm">
                 <div class="examinee-form-group">
                     <label for="examinee_name">Name <span style="color: red;">*</span></label>
@@ -1814,7 +1814,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
     
     // Show examinee modal on page load
-    document.getElementById('examineeModal').style.display = 'block';
+
     
     // Warn user before refreshing or leaving the page
     window.addEventListener('beforeunload', function(e) {

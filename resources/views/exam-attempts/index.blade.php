@@ -26,7 +26,7 @@
                             <option value="">All Books</option>
                             @foreach(\App\Models\Book::all() as $book)
                                 <option value="{{ $book->id }}" {{ request('book_id') == $book->id ? 'selected' : '' }}>
-                                    {{ $book->title }}
+                                    {{ $book->name }}
                                 </option>
                             @endforeach
                         </select>
@@ -64,7 +64,7 @@
                                 <td class="px-4 py-3">#{{ $attempt->id }}</td>
                                 <td class="px-4 py-3">{{ $attempt->examinee_name }}</td>
                                 <td class="px-4 py-3">{{ $attempt->examinee_email }}</td>
-                                <td class="px-4 py-3">{{ $attempt->book->title ?? 'N/A' }}</td>
+                                <td class="px-4 py-3">{{ $attempt->book->name ?? 'N/A' }}</td>
                                 <td class="px-4 py-3 text-center">
                                     <span class="font-bold {{ $attempt->score_percentage >= 70 ? 'text-green-600' : ($attempt->score_percentage >= 50 ? 'text-yellow-600' : 'text-red-600') }}">
                                         {{ number_format($attempt->score_percentage, 2) }}%

@@ -1,19 +1,73 @@
 <x-app-layout>
     <x-slot name="header">
+        <style>
+            @media print {
+                @page {
+                    margin: 12mm;
+                }
+
+                body * {
+                    visibility: hidden !important;
+                }
+
+                #printable-result,
+                #printable-result * {
+                    visibility: visible !important;
+                }
+
+                #printable-result {
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    padding: 0 !important;
+                    margin: 0 !important;
+                }
+
+                .no-print {
+                    display: none !important;
+                }
+
+                #printable-result .shadow {
+                    box-shadow: none !important;
+                }
+
+                #printable-result .print-avoid-break {
+                    break-inside: avoid;
+                    page-break-inside: avoid;
+                }
+
+                #printable-result img {
+                    max-height: 100mm;
+                }
+            }
+        </style>
         <div class="flex justify-between items-center">
             <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
                 {{ __('Exam Attempt Details') }} #{{ $examAttempt->id }}
             </h2>
-            <a href="{{ route('exam-attempts.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
-                Back to List
-            </a>
+            <div class="flex gap-2 no-print">
+                <button type="button" onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+                    Print Result
+                </button>
+                <a href="{{ route('exam-attempts.index') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
+                    Back to List
+                </a>
+            </div>
         </div>
     </x-slot>
 
-    <div class="py-6">
+    <div id="printable-result" class="py-6">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <div class="mb-6">
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Exam Result</h1>
+                <p class="text-gray-600 dark:text-gray-400">
+                    Attempt #{{ $examAttempt->id }} - {{ $examAttempt->book->name ?? 'N/A' }}
+                </p>
+            </div>
+
             <!-- Examinee Information -->
-            <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg p-6 mb-6">
+            <div class="print-avoid-break bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg p-6 mb-6">
                 <h3 class="text-lg font-bold mb-4 text-gray-900 dark:text-gray-100">Examinee Information</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -30,7 +84,7 @@
                     </div>
                     <div>
                         <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Book:</label>
-                        <p class="text-gray-900 dark:text-gray-100">{{ $examAttempt->book->title ?? 'N/A' }}</p>
+                        <p class="text-gray-900 dark:text-gray-100">{{ $examAttempt->book->name ?? 'N/A' }}</p>
                     </div>
                     <div>
                         <label class="text-sm font-medium text-gray-500 dark:text-gray-400">Started At:</label>
@@ -50,7 +104,7 @@
             </div>
 
             <!-- Exam Results Summary -->
-            <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg p-6 mb-6">
+            <div class="print-avoid-break bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg p-6 mb-6">
                 <h3 class="text-lg font-bold mb-4 text-gray-900 dark:text-gray-100">Exam Results</h3>
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div class="bg-blue-50 dark:bg-blue-900 p-4 rounded">
@@ -92,7 +146,7 @@
                     
                     <div class="space-y-4">
                         @foreach($answers as $answer)
-                        <div class="border rounded-lg p-4 {{ $answer->is_correct ? 'bg-green-50 dark:bg-green-900 border-green-200' : 'bg-red-50 dark:bg-red-900 border-red-200' }}">
+                        <div class="print-avoid-break border rounded-lg p-4 {{ $answer->is_correct ? 'bg-green-50 dark:bg-green-900 border-green-200' : 'bg-red-50 dark:bg-red-900 border-red-200' }}">
                             <div class="flex justify-between items-start mb-2">
                                 <div class="font-bold text-gray-900 dark:text-gray-100">
                                     Question #{{ $answer->question_number }}
