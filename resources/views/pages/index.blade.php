@@ -8,10 +8,6 @@
             box-shadow: none;
             border-bottom: 1px solid #e5e7eb;
         }
-        .dark .pages-filter-bar {
-            background: transparent;
-            border-color: #374151;
-        }
         .pages-filter-header {
             display: flex;
             justify-content: space-between;
@@ -46,9 +42,6 @@
             color: #111827;
             line-height: 1.3;
         }
-        .dark .pages-filter-heading h3 {
-            color: #f8fafc;
-        }
         .pages-filter-heading p {
             margin: 2px 0 0;
             font-size: 13px;
@@ -63,16 +56,8 @@
             color: #4b5563;
             white-space: nowrap;
         }
-        .dark .pages-filter-count {
-            background: transparent;
-            border-color: #4b5563;
-            color: #cbd5e1;
-        }
         .pages-filter-count strong {
             color: #111827;
-        }
-        .dark .pages-filter-count strong {
-            color: #f8fafc;
         }
         .pages-filter-controls {
             display: grid;
@@ -100,11 +85,6 @@
             font-size: 14px;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
         }
-        .dark .pages-filter-field select {
-            background: #1f2937;
-            border-color: #4b5563;
-            color: #f8fafc;
-        }
         .pages-filter-field select:focus {
             outline: none;
             border-color: #4f46e5;
@@ -114,10 +94,6 @@
             background: #f1f5f9;
             color: #94a3b8;
             cursor: not-allowed;
-        }
-        .dark .pages-filter-field select:disabled {
-            background: #111827;
-            color: #6b7280;
         }
         .pages-filter-actions button {
             height: 42px;
@@ -134,10 +110,39 @@
             background: #f9fafb;
             border-color: #9ca3af;
         }
-        .dark .pages-filter-actions button {
-            background: transparent;
-            border-color: #4b5563;
-            color: #e5e7eb;
+        @media (prefers-color-scheme: dark) {
+            .pages-filter-bar {
+                border-bottom-color: #4b5563;
+            }
+            .pages-filter-heading h3,
+            .pages-filter-count strong {
+                color: #f9fafb;
+            }
+            .pages-filter-heading p,
+            .pages-filter-field label,
+            .pages-filter-count {
+                color: #d1d5db;
+            }
+            .pages-filter-count {
+                border-color: #6b7280;
+            }
+            .pages-filter-field select {
+                background: #111827;
+                border-color: #6b7280;
+                color: #f9fafb;
+            }
+            .pages-filter-field select:disabled {
+                background: #1f2937;
+                color: #9ca3af;
+            }
+            .pages-filter-actions button {
+                border-color: #9ca3af;
+                color: #f9fafb;
+            }
+            .pages-filter-actions button:hover {
+                background: #374151;
+                border-color: #d1d5db;
+            }
         }
         .page-serial {
             min-width: 28px;
