@@ -711,16 +711,7 @@
                         // Display questions per page as per count in sub-section or question type
                         $subSection = $subSectionGroup['sub_section'];
                         $subSectionPages = $subSectionGroup['pages'];
-                        $shouldGroupOnSamePage = false;
-                        
-                        if ($subSection) {
-                            // Every sub-section is a separate page, with all of its questions together.
-                            $shouldGroupOnSamePage = true;
-                        } elseif (!$subSection) {
-                            // If no sub-section, check if question type has count
-                            // Group questions per page as per question type count
-                            $shouldGroupOnSamePage = (($typeGroup['type']->count ?? 0) > 0);
-                        }
+                        $shouldGroupOnSamePage = true;
                     @endphp
                     
                     @if($shouldGroupOnSamePage)
@@ -918,7 +909,7 @@
         <div class="navigation-section">
             <button class="nav-button btn-previous" id="btn-previous" onclick="previousQuestion()" disabled>Previous</button>
             <div id="question-indicator" style="font-weight: bold; color: #666;">
-                Question 1 of {{ count($pages) }}
+                Page 1
             </div>
             <button class="nav-button btn-next" id="btn-next" onclick="nextQuestion()">Next</button>
             <button class="nav-button btn-submit hidden" id="btn-submit" onclick="submitExam()">Submit Exam</button>
