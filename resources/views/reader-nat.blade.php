@@ -144,7 +144,7 @@
             background: none;
             border: none;
             border-left: 4px solid transparent;
-            cursor: pointer;
+            cursor: default;
             transition: all 0.2s ease;
             color: #333;
             font-size: 13px;
@@ -152,8 +152,8 @@
         }
         
         .type-tab:hover {
-            background-color: #f0f7ff;
-            border-left-color: #0066cc;
+            background-color: transparent;
+            border-left-color: transparent;
         }
         
         .type-tab.active {
@@ -934,7 +934,12 @@
                 border-radius: 6px;
             }
 
-            .type-tab:hover,
+            .type-tab:hover {
+                border-left-color: transparent;
+                border-bottom-color: transparent;
+                background-color: #f7f9fc;
+            }
+
             .type-tab.active {
                 border-left-color: transparent;
                 border-bottom-color: #0066cc;
@@ -1247,11 +1252,12 @@
             </div>
             <div class="question-type-tabs" id="questionTypeTabs">
                 @foreach ($questionsByType as $index => $typeGroup)
-                    <button class="type-tab {{ $index === 0 ? 'active' : '' }}" 
+                    <button type="button" class="type-tab {{ $index === 0 ? 'active' : '' }}" 
                             data-type="{{ $typeGroup['type']->id }}"
                             data-timer="{{ $typeGroup['type']->timer ?? '' }}"
                             title="{{ $typeGroup['type']->type }}"
-                            onclick="switchToQuestionType({{ $typeGroup['type']->id }})">
+                            tabindex="-1"
+                            aria-disabled="true">
                         <div>
                             {{ $typeGroup['type']->type }}
                             @if(count($typeGroup['sub_sections']) > 0)
@@ -1737,27 +1743,15 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     
     function switchToQuestionType(typeId) {
-        // Find first question of this type
-        let foundIndex = -1;
-        questions.forEach((q, index) => {
-            if (q.dataset.type == typeId && foundIndex === -1) {
-                foundIndex = index;
-            }
-        });
-        
-        if (foundIndex !== -1) {
-            // Navigate to first question of this type
-            current = foundIndex;
-            showQuestion(foundIndex);
-            
-            // Scroll to the question
-            setTimeout(() => {
-                const questionElement = questions[foundIndex];
-                if (questionElement) {
-                    questionElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-            }, 100);
+        // Sidebar is display-only. Question types change only with Next.
+        return;
+    }
+
+    function isSameQuestionType(indexA, indexB) {
+        if (!questions[indexA] || !questions[indexB]) {
+            return false;
         }
+        return questions[indexA].dataset.type == questions[indexB].dataset.type;
     }
     
     function updateNavigationButtons(index) {
@@ -1768,7 +1762,7 @@ document.addEventListener("DOMContentLoaded", function () {
         // Use questions.length (number of question containers/pages) instead of totalQuestions
         const totalPages = questions.length;
         
-        btnPrevious.disabled = index === 0;
+        btnPrevious.disabled = index === 0 || !isSameQuestionType(index, index - 1);
         
         if (index === totalPages - 1) {
             btnNext.classList.add("hidden");
@@ -1827,7 +1821,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     
     function previousQuestion() {
-        if (current > 0) {
+        if (current > 0 && isSameQuestionType(current, current - 1)) {
             current--;
             showQuestion(current);
         }
