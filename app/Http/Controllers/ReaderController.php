@@ -20,26 +20,18 @@ class ReaderController extends Controller
 public function index(Request $request, $book_id)
 {
     $userId = Auth::id();
+    Book::findOrFail($book_id);
 
-    // --- Paid & quota check + atomic decrement on every refresh ---
-    // If quantity is already 0 (or no paid purchase), $updated = 0 and we abort.
-    $updated = PurchaseDetail::query()
+    // Check access before loading questions, but defer the decrement until the
+    // book is confirmed to have readable pages.
+    $purchaseDetails = PurchaseDetail::query()
         ->where('book_id', $book_id)
         ->where('user_id', $userId)
-        ->whereHas('purchase', fn($q) => $q->where('is_paid', true))
-        ->where('quantity', '>', 0)        // guard to never go negative
-        ->decrement('quantity', 1);        // single-SQL atomic update
+        ->whereHas('purchase', fn($q) => $q->where('is_paid', true));
 
-    if ($updated === 0) {
+    if (!$purchaseDetails->where('quantity', '>', 0)->exists()) {
         abort(403, 'Access denied. Your reading quota is finished or payment not found.');
     }
-
-    // Optional: remaining for UI display
-    $remaining = PurchaseDetail::query()
-        ->where('book_id', $book_id)
-        ->where('user_id', $userId)
-        ->whereHas('purchase', fn($q) => $q->where('is_paid', true))
-        ->value('quantity');
 
     // --- Fetch questions grouped by question type ---
     $questionTypes = QuestionType::orderBy('order')->get();
@@ -85,10 +77,15 @@ public function index(Request $request, $book_id)
                 }
             }
             
-            // Process pages without sub-sections - use question type count
+            // Treat pages with no section, or a section not configured for this
+            // question type, as unsectioned so they are not silently omitted.
+            $configuredSubSectionIds = $subSections->pluck('id');
             $pagesWithoutSubSection = Page::where('book_id', $book_id)
                 ->where('type_id', $type->id)
-                ->whereNull('sub_section_id')
+                ->where(function ($query) use ($configuredSubSectionIds) {
+                    $query->whereNull('sub_section_id')
+                        ->orWhereNotIn('sub_section_id', $configuredSubSectionIds);
+                })
                 ->inRandomOrder()
                 ->get();
             
@@ -143,6 +140,24 @@ public function index(Request $request, $book_id)
     if (empty($allPages)) {
         abort(404, 'No pages found for this book.');
     }
+
+    // Keep the quota update atomic and guarded against concurrent requests.
+    $updated = PurchaseDetail::query()
+        ->where('book_id', $book_id)
+        ->where('user_id', $userId)
+        ->whereHas('purchase', fn($q) => $q->where('is_paid', true))
+        ->where('quantity', '>', 0)
+        ->decrement('quantity', 1);
+
+    if ($updated === 0) {
+        abort(403, 'Access denied. Your reading quota is finished or payment not found.');
+    }
+
+    $remaining = PurchaseDetail::query()
+        ->where('book_id', $book_id)
+        ->where('user_id', $userId)
+        ->whereHas('purchase', fn($q) => $q->where('is_paid', true))
+        ->value('quantity');
     
     // Convert to collection for compatibility
     $pages = collect($allPages);
@@ -166,8 +181,6 @@ public function index(Request $request, $book_id)
             $sessionData = array_merge($sessionData, $decoded);
         }
     }
-
-    Book::findOrFail($book_id);
 
     return view('reader-nat', compact('pages', 'book_id', 'sessionData', 'remaining', 'questionsByType'));
 }
