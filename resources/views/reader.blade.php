@@ -615,7 +615,7 @@
         }
         
         .question-section-header {
-            font-size: 110%;
+            font-size: 26px;
             font-weight: bold;
             color: #1a202c;
             margin-bottom: 16px;

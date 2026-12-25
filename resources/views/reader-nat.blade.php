@@ -213,6 +213,12 @@
             padding-bottom: 10px;
             border-bottom: 2px solid #e0e0e0;
         }
+
+        .question-section-header {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 16px;
+        }
         
         .question-text {
             font-size: 18px;
