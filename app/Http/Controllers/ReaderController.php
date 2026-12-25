@@ -167,18 +167,9 @@ public function index(Request $request, $book_id)
         }
     }
 
-    // Get book and category
-    $book = Book::with('category')->findOrFail($book_id);
-    $categoryName = $book->category ? strtolower($book->category->name) : 'ssw';
-    
-    // Determine which view to use based on category
-    $viewName = 'reader';
-    if (strpos($categoryName, 'nat') !== false || strpos($categoryName, 'nat test') !== false) {
-        $viewName = 'reader-nat';
-    }
-    
-    // Render the appropriate Blade view
-    return view($viewName, compact('pages', 'book_id', 'sessionData', 'remaining', 'questionsByType', 'book', 'categoryName'));
+    Book::findOrFail($book_id);
+
+    return view('reader-nat', compact('pages', 'book_id', 'sessionData', 'remaining', 'questionsByType'));
 }
 
     public function saveSession(Request $request)

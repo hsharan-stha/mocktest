@@ -214,6 +214,12 @@
             padding-bottom: 12px;
             border-bottom: 1px solid #ddd;
         }
+
+        .question-item + .question-item {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid #ddd;
+        }
         
         /* JFT: question number bg #E9F7FF */
         .question-number {
@@ -875,9 +881,17 @@
                                 $subSection = $subSectionGroup['sub_section'];
                                 $subSectionPages = $subSectionGroup['pages'];
                             @endphp
+
+                            @if($subSection)
+                                <div class="question-container quiz-question hidden sub-section-group"
+                                     data-type="{{ $typeGroup['type']->id }}"
+                                     data-sub-section="{{ $subSection->id }}"
+                                     data-timer="{{ $typeGroup['type']->timer ?? '' }}">
+                                    <div class="question-section-header">{{ $subSection->name }}</div>
+                            @endif
                             
                             @foreach ($subSectionPages as $page)
-                                <div class="question-container quiz-question hidden"
+                                <div class="{{ $subSection ? 'question-item' : 'question-container quiz-question hidden' }}"
                                      data-id="{{ $page->id }}"
                                      data-correct="{{ $page->shuffled_correct_answer ?? $page->correct_answer }}"
                                      data-index="{{ $globalIndex }}"
@@ -890,15 +904,6 @@
                                     <div class="question-header">
                                         <div class="question-number">Question {{ $globalIndex + 1 }}</div>
                                     </div>
-                                    
-                                    @if($subSection)
-                                        @php
-                                            $isFirst = ($page === reset($subSectionPages));
-                                        @endphp
-                                        @if($isFirst)
-                                            <div class="question-section-header">{{ $subSection->name }}</div>
-                                        @endif
-                                    @endif
                                     
                                     <div class="question-text">{!! $page->question !!}</div>
                                     
@@ -966,6 +971,9 @@
                                     $globalIndex++;
                                 @endphp
                             @endforeach
+                            @if($subSection)
+                                </div>
+                            @endif
                         @endforeach
                     @endforeach
                 </div>
@@ -999,8 +1007,8 @@
                         </div>
                         
                         <div class="result-actions">
-                            <a href="/library" class="nav-button btn-next">Back to Library</a>
-                            <button onclick="location.reload()" class="nav-button btn-submit">Retry Exam</button>
+                            <a href="{{ route('library.index') }}" class="nav-button btn-next">Back to Library</a>
+                            <a href="{{ route('reader.read', ['book_id' => $book_id]) }}" class="nav-button btn-submit">Retry Exam</a>
                         </div>
                     </div>
                 </div>
@@ -1011,7 +1019,7 @@
                 <div class="nav-inner">
                    
                     <div class="question-indicator" id="question-indicator">
-                        Question 1 of {{ count($pages) }}
+                        Page 1
                     </div>
                     <div>
                      <button class="nav-button btn-previous" id="btn-previous" onclick="previousQuestion()" disabled>Previous</button>
@@ -1029,7 +1037,16 @@ document.addEventListener("DOMContentLoaded", function () {
     const timerEl = document.getElementById("timer");
     const resultEl = document.getElementById("result");
 
-    const totalQuestions = questions.length;
+    const allQuestionItems = [];
+    questions.forEach((question) => {
+        if (question.classList.contains("sub-section-group")) {
+            question.querySelectorAll(".question-item").forEach(item => allQuestionItems.push(item));
+        } else {
+            allQuestionItems.push(question);
+        }
+    });
+    const totalQuestions = allQuestionItems.length;
+    const totalPages = questions.length;
     
     // State
     let current = 0;
@@ -1190,7 +1207,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     
     function updateQuestionIndicator(index) {
-        document.getElementById("question-indicator").textContent = `Question ${index + 1} of ${totalQuestions}`;
+        document.getElementById("question-indicator").textContent = `Page ${index + 1} of ${totalPages}`;
     }
     
     function updateActiveTab(typeId) {
@@ -1337,7 +1354,7 @@ document.addEventListener("DOMContentLoaded", function () {
         
         btnPrevious.disabled = !canGoPrevious || index === 0;
         
-        if (index === totalQuestions - 1) {
+        if (index === totalPages - 1) {
             btnNext.classList.add("hidden");
             btnSubmit.classList.remove("hidden");
         } else {
@@ -1348,20 +1365,25 @@ document.addEventListener("DOMContentLoaded", function () {
     
     function restoreSelectedAnswer(index) {
         const question = questions[index];
-        const selectedValue = answers[index];
-        
-        // Clear all selections
-        question.querySelectorAll(".option-item").forEach(item => {
-            item.classList.remove("selected");
-        });
-        
-        // Restore selection if exists
-        if (selectedValue) {
-            const selectedOption = question.querySelector(`[data-value="${selectedValue}"]`);
-            if (selectedOption) {
-                selectedOption.classList.add("selected");
+        const questionItems = question.classList.contains("sub-section-group")
+            ? question.querySelectorAll(".question-item")
+            : [question];
+
+        questionItems.forEach((questionItem) => {
+            const questionIndex = parseInt(questionItem.dataset.index);
+            const selectedValue = answers[questionIndex];
+
+            questionItem.querySelectorAll(".option-item").forEach(item => {
+                item.classList.remove("selected");
+            });
+
+            if (selectedValue) {
+                const selectedOption = questionItem.querySelector(`[data-value="${selectedValue}"]`);
+                if (selectedOption) {
+                    selectedOption.classList.add("selected");
+                }
             }
-        }
+        });
     }
     
     window.selectAnswer = function(questionIndex, value) {
@@ -1369,7 +1391,7 @@ document.addEventListener("DOMContentLoaded", function () {
         localStorage.setItem("answers", JSON.stringify(answers));
         
         // Update visual selection
-        const question = questions[questionIndex];
+        const question = allQuestionItems[questionIndex];
         if (question) {
             question.querySelectorAll(".option-item").forEach(item => {
                 item.classList.toggle("selected", item.dataset.value == value);
@@ -1394,7 +1416,7 @@ document.addEventListener("DOMContentLoaded", function () {
     };
     
     window.nextQuestion = function() {
-        if (current < totalQuestions - 1) {
+        if (current < totalPages - 1) {
             const currentTypeId = questions[current].dataset.type;
             const currentTypeBoundary = questionTypeBoundaries[currentTypeId];
             const nextTypeId = questions[current + 1].dataset.type;
@@ -1432,7 +1454,7 @@ document.addEventListener("DOMContentLoaded", function () {
         score = 0;
         const examAnswers = [];
         
-        questions.forEach((q, index) => {
+        allQuestionItems.forEach((q, index) => {
             const correctAnswer = String(q.dataset.correct || '').trim();
             const userAnswer = answers[index] ? String(answers[index]).trim() : null;
             // Compare as strings to handle both integer and string values
@@ -1465,7 +1487,6 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
         
-        const totalQuestions = questions.length;
         const incorrect = totalQuestions - score;
         const percentage = (score / totalQuestions * 100).toFixed(2);
         
@@ -1538,7 +1559,7 @@ document.addEventListener("DOMContentLoaded", function () {
         
         // Collect incorrect answers
         const incorrectAnswers = [];
-        questions.forEach((q, index) => {
+        allQuestionItems.forEach((q, index) => {
             const correctAnswer = String(q.dataset.correct || '').trim();
             const userAnswer = answers[index] ? String(answers[index]).trim() : null;
             const questionTextEl = q.querySelector('.question-text');

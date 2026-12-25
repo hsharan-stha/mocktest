@@ -735,7 +735,7 @@
                                      data-correct="{{ $page->shuffled_correct_answer ?? $page->correct_answer }}"
                                      data-index="{{ $globalIndex }}">
                                     <div class="question-number">Question {{ $globalIndex + 1 }}</div>
-                                    <div class="question-text">{{ $page->question }}</div>
+                                    <div class="question-text">{!! $page->question !!}</div>
                                     
                                     <!-- Question Media (Image and Audio) -->
                                     <div class="question-media">
@@ -827,7 +827,7 @@
                                     @endif
                                 @endif
                                 <div class="question-number">Question {{ $globalIndex + 1 }}</div>
-                                <div class="question-text">{{ $page->question }}</div>
+                                <div class="question-text">{!! $page->question !!}</div>
                                 
                                 <!-- Question Media (Image and Audio) -->
                                 <div class="question-media">
@@ -944,8 +944,8 @@
                 </div>
                 
                 <div class="result-actions">
-                    <a href="/library" class="nav-button btn-next">Back to Library</a>
-                    <button onclick="location.reload()" class="nav-button btn-submit">Retry Exam</button>
+                    <a href="{{ route('library.index') }}" class="nav-button btn-next">Back to Library</a>
+                    <a href="{{ route('reader.read', ['book_id' => $book_id]) }}" class="nav-button btn-submit">Retry Exam</a>
                 </div>
             </div>
         </div>
