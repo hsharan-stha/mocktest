@@ -174,7 +174,7 @@ public function index(Request $request, $book_id)
     // Determine which view to use based on category
     $viewName = 'reader';
     if (strpos($categoryName, 'nat') !== false || strpos($categoryName, 'nat test') !== false) {
-        $viewName = 'reader';
+        $viewName = 'reader-nat';
     }
     
     // Render the appropriate Blade view
