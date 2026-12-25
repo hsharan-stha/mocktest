@@ -1174,6 +1174,10 @@
         <div id="quiz">
             @php
                 $globalIndex = 0;
+                $isHiddenOption = function ($text) {
+                    $plain = trim(html_entity_decode(strip_tags((string) $text), ENT_QUOTES, 'UTF-8'));
+                    return $plain === '' || $plain === '-';
+                };
             @endphp
             @foreach ($questionsByType as $typeGroup)
                 @php
@@ -1269,16 +1273,18 @@
                                     <div class="options-container">
                                         @php
                                             $shuffledOptions = [];
-                                            if (!empty(trim($page->shuffled_option1 ?? ''))) $shuffledOptions[] = trim($page->shuffled_option1);
-                                            if (!empty(trim($page->shuffled_option2 ?? ''))) $shuffledOptions[] = trim($page->shuffled_option2);
-                                            if (!empty(trim($page->shuffled_option3 ?? ''))) $shuffledOptions[] = trim($page->shuffled_option3);
-                                            if (!empty(trim($page->shuffled_option4 ?? ''))) $shuffledOptions[] = trim($page->shuffled_option4);
+                                            foreach ([1, 2, 3, 4] as $optionNumber) {
+                                                $optionText = trim($page->{'shuffled_option'.$optionNumber} ?? '');
+                                                if (!$isHiddenOption($optionText)) {
+                                                    $shuffledOptions[] = ['value' => $optionNumber, 'text' => $optionText];
+                                                }
+                                            }
                                         @endphp
                                         @if(count($shuffledOptions) > 0)
-                                            @foreach ($shuffledOptions as $i => $optionText)
-                                                <div class="option-item" data-value="{{ $i+1 }}">
+                                            @foreach ($shuffledOptions as $i => $option)
+                                                <div class="option-item" data-value="{{ $option['value'] }}">
                                                     <span class="option-label">{{ chr(65 + $i) }}.</span>
-                                                    <span class="option-text">{!! $optionText !!}</span>
+                                                    <span class="option-text">{!! $option['text'] !!}</span>
                                                 </div>
                                             @endforeach
                                         @endif
@@ -1367,16 +1373,18 @@
                                 <div class="options-container">
                                     @php
                                         $shuffledOptions = [];
-                                        if (!empty(trim($page->shuffled_option1 ?? ''))) $shuffledOptions[] = trim($page->shuffled_option1);
-                                        if (!empty(trim($page->shuffled_option2 ?? ''))) $shuffledOptions[] = trim($page->shuffled_option2);
-                                        if (!empty(trim($page->shuffled_option3 ?? ''))) $shuffledOptions[] = trim($page->shuffled_option3);
-                                        if (!empty(trim($page->shuffled_option4 ?? ''))) $shuffledOptions[] = trim($page->shuffled_option4);
+                                        foreach ([1, 2, 3, 4] as $optionNumber) {
+                                            $optionText = trim($page->{'shuffled_option'.$optionNumber} ?? '');
+                                            if (!$isHiddenOption($optionText)) {
+                                                $shuffledOptions[] = ['value' => $optionNumber, 'text' => $optionText];
+                                            }
+                                        }
                                     @endphp
                                     @if(count($shuffledOptions) > 0)
-                                        @foreach ($shuffledOptions as $i => $optionText)
-                                            <div class="option-item" data-value="{{ $i+1 }}">
+                                        @foreach ($shuffledOptions as $i => $option)
+                                            <div class="option-item" data-value="{{ $option['value'] }}">
                                                 <span class="option-label">{{ chr(65 + $i) }}.</span>
-                                                <span class="option-text">{!! $optionText !!}</span>
+                                                <span class="option-text">{!! $option['text'] !!}</span>
                                             </div>
                                         @endforeach
                                     @endif
