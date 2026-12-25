@@ -395,7 +395,8 @@
             white-space: normal;
             overflow-wrap: break-word;
             word-wrap: break-word;
-            word-break: normal;
+            word-break: keep-all;
+            line-break: strict;
             hyphens: none;
         }
 
@@ -404,7 +405,8 @@
             white-space: normal !important;
             overflow-wrap: break-word;
             word-wrap: break-word;
-            word-break: normal;
+            word-break: keep-all;
+            line-break: strict;
             hyphens: none;
             max-width: 100%;
         }
@@ -661,7 +663,8 @@
             white-space: normal;
             overflow-wrap: break-word;
             word-wrap: break-word;
-            word-break: normal;
+            word-break: keep-all;
+            line-break: strict;
             hyphens: none;
         }
 

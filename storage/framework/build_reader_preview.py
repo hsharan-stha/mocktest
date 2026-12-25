@@ -53,10 +53,10 @@ html = f"""<!DOCTYPE html>
                                 </div>
                             </div>
                             <div class="options-container">
-                                <div class="option-item" data-value="1"><span class="option-label">A.</span><span class="option-text">This is a very long answer choice that should wrap onto the next line instead of overflowing the option box horizontally.</span></div>
-                                <div class="option-item" data-value="2"><span class="option-label">B.</span><span class="option-text" style="white-space: nowrap;">Nowrap HTML answer text should still wrap inside the option when the sentence is long enough to overflow.</span></div>
-                                <div class="option-item" data-value="3"><span class="option-label">C.</span><span class="option-text">駅の前で友達を待っています。図書館で本を返します。</span></div>
-                                <div class="option-item" data-value="4"><span class="option-label">D.</span><span class="option-text">Short answer</span></div>
+                                <div class="option-item" data-value="1"><span class="option-label">A.</span><span class="option-text">にもつを とります</span></div>
+                                <div class="option-item" data-value="2"><span class="option-label">B.</span><span class="option-text">へやで やすみます</span></div>
+                                <div class="option-item" data-value="3"><span class="option-label">C.</span><span class="option-text">みせで かいものします</span></div>
+                                <div class="option-item" data-value="4"><span class="option-label">D.</span><span class="option-text">ばんごはんを たべます</span></div>
                             </div>
                         </div>
                     </div>
@@ -106,15 +106,24 @@ document.addEventListener('keydown', function(e) {{
 window.__wrapCheck = function() {{
   return [...document.querySelectorAll('.option-text')].map(el => {{
     const style = getComputedStyle(el);
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const rects = [...range.getClientRects()];
+    const lines = [];
+    rects.forEach(r => {{
+      const top = Math.round(r.top);
+      if (!lines.length || Math.abs(lines[lines.length - 1].top - top) > 4) {{
+        lines.push({{ top, text: '' }});
+      }}
+    }});
     return {{
-      text: el.textContent.slice(0, 40),
-      whiteSpace: style.whiteSpace,
-      overflowWrap: style.overflowWrap,
+      text: el.textContent,
       wordBreak: style.wordBreak,
+      overflowWrap: style.overflowWrap,
       clientWidth: el.clientWidth,
       scrollWidth: el.scrollWidth,
-      wraps: el.scrollWidth <= el.clientWidth + 1,
-      height: el.clientHeight
+      height: el.clientHeight,
+      lineCount: lines.length
     }};
   }});
 }};
