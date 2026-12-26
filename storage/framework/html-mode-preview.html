@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HTML mode preview</title>
+<style>
+body { font-family: sans-serif; padding: 24px; background: #f3f4f6; }
+.html-mode-panel { border: 1px solid #dbe3f0; border-radius: 10px; padding: 16px; background: #f8fafc; }
+.html-mode-panel-header { display: flex; justify-content: space-between; align-items: center; }
+.html-mode-item { border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; background: #fff; }
+.html-mode-label { display: block; font-size: 12px; font-weight: 700; color: #4b5563; }
+.html-mode-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+textarea { width: 100%; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<textarea id="question"><ruby>漢<rt>かん</rt></ruby>字<br>question</textarea>
+<textarea id="option1">にもつを とります</textarea>
+<label><input type="checkbox" id="htmlModeToggle" checked> HTML mode</label>
+<div class="html-mode-item">
+  <span class="html-mode-label">Question</span>
+  <div id="previewQuestion"></div>
+  <span class="html-mode-label">Option 1</span>
+  <div id="previewOption1"></div>
+</div>
+<script>
+window.MocktestHtmlMode = {
+  looksLikeHtml: function(value) { return /<\/?[a-z][\s\S]*>/i.test(value || ''); },
+  render: function(element, value, htmlModeOn) {
+    const text = value == null ? '' : String(value);
+    if (htmlModeOn && this.looksLikeHtml(text)) element.innerHTML = text;
+    else element.textContent = text;
+  }
+};
+function render() {
+  const on = document.getElementById('htmlModeToggle').checked;
+  MocktestHtmlMode.render(document.getElementById('previewQuestion'), document.getElementById('question').value, on);
+  MocktestHtmlMode.render(document.getElementById('previewOption1'), document.getElementById('option1').value, on);
+}
+document.getElementById('htmlModeToggle').addEventListener('change', render);
+document.getElementById('question').addEventListener('input', render);
+render();
+window.__preview = function() {
+  return {
+    htmlMode: document.getElementById('htmlModeToggle').checked,
+    questionHtml: document.getElementById('previewQuestion').innerHTML,
+    questionText: document.getElementById('previewQuestion').textContent,
+    optionText: document.getElementById('previewOption1').textContent,
+    hasRuby: !!document.querySelector('#previewQuestion ruby')
+  };
+};
+</script>
+</body>
+</html>

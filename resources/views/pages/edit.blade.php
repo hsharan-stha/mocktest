@@ -323,6 +323,43 @@
                 </form>
             </div>
 
+            @include('pages.partials.html-mode-preview')
+
+            <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg p-6 mb-5">
+                <div class="html-mode-panel">
+                    <div class="html-mode-panel-header">
+                        <h3>HTML display</h3>
+                        <label class="html-mode-toggle">
+                            <input type="checkbox" id="editFormHtmlModeToggle" checked>
+                            HTML mode
+                        </label>
+                    </div>
+                    <p class="html-mode-help">Preview only. The edit form above stays the same.</p>
+                    <div class="html-mode-item">
+                        <span class="html-mode-label">Question</span>
+                        <div class="html-mode-content" id="editPreviewQuestion"></div>
+                        <div class="html-mode-options">
+                            <div>
+                                <span class="html-mode-label">Option 1</span>
+                                <div class="html-mode-content" id="editPreviewOption1"></div>
+                            </div>
+                            <div>
+                                <span class="html-mode-label">Option 2</span>
+                                <div class="html-mode-content" id="editPreviewOption2"></div>
+                            </div>
+                            <div>
+                                <span class="html-mode-label">Option 3</span>
+                                <div class="html-mode-content" id="editPreviewOption3"></div>
+                            </div>
+                            <div>
+                                <span class="html-mode-label">Option 4</span>
+                                <div class="html-mode-content" id="editPreviewOption4"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 
@@ -476,5 +513,20 @@
         if (typeIdSelect?.value) {
             loadSubSections(typeIdSelect.value);
         }
+
+        function renderEditFormHtmlPreview() {
+            const htmlModeOn = document.getElementById('editFormHtmlModeToggle')?.checked ?? true;
+            window.MocktestHtmlMode.render(document.getElementById('editPreviewQuestion'), document.getElementById('question')?.value || '', htmlModeOn);
+            window.MocktestHtmlMode.render(document.getElementById('editPreviewOption1'), document.getElementById('option1')?.value || '', htmlModeOn);
+            window.MocktestHtmlMode.render(document.getElementById('editPreviewOption2'), document.getElementById('option2')?.value || '', htmlModeOn);
+            window.MocktestHtmlMode.render(document.getElementById('editPreviewOption3'), document.getElementById('option3')?.value || '', htmlModeOn);
+            window.MocktestHtmlMode.render(document.getElementById('editPreviewOption4'), document.getElementById('option4')?.value || '', htmlModeOn);
+        }
+
+        document.getElementById('editFormHtmlModeToggle')?.addEventListener('change', renderEditFormHtmlPreview);
+        ['question', 'option1', 'option2', 'option3', 'option4'].forEach(id => {
+            document.getElementById(id)?.addEventListener('input', renderEditFormHtmlPreview);
+        });
+        renderEditFormHtmlPreview();
     </script>
 </x-app-layout>
