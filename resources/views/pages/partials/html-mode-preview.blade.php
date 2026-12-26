@@ -5,6 +5,12 @@
         gap: 16px;
         align-items: start;
     }
+    .entry-layout-equal {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .entry-layout-equal .entry-side .html-mode-options {
+        grid-template-columns: 1fr 1fr;
+    }
     .entry-main {
         min-width: 0;
     }
@@ -96,13 +102,17 @@
         margin-top: 8px;
     }
     @media (max-width: 1100px) {
-        .entry-layout {
+        .entry-layout,
+        .entry-layout-equal {
             grid-template-columns: 1fr;
         }
         .entry-side {
             position: static;
             max-height: none;
             overflow: visible;
+        }
+        .entry-layout-equal .entry-side .html-mode-options {
+            grid-template-columns: 1fr;
         }
     }
     @media (max-width: 768px) {
