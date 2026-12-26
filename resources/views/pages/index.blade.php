@@ -163,17 +163,17 @@
             min-width: 0;
         }
         @media (max-width: 1400px) {
-            .entry-layout-equal .pages-filter-controls {
+            .entry-layout .pages-filter-controls {
                 grid-template-columns: 1fr 1fr;
             }
-            .entry-layout-equal .pages-filter-actions {
+            .entry-layout .pages-filter-actions {
                 grid-column: 1 / -1;
             }
         }
         @media (max-width: 768px) {
             .pages-filter-header,
             .pages-filter-controls,
-            .entry-layout-equal .pages-filter-controls {
+            .entry-layout .pages-filter-controls {
                 display: flex;
                 flex-direction: column;
                 align-items: stretch;
@@ -195,7 +195,7 @@
     <div class="py-6">
         <div class="max-w-[1600px] mx-auto sm:px-6 lg:px-8">
             @include('pages.partials.html-mode-preview')
-            <div class="entry-layout entry-layout-equal">
+            <div class="entry-layout">
             <div class="entry-main">
 
             @if (session('success'))

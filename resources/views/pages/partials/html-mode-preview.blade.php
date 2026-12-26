@@ -1,15 +1,9 @@
 <style>
     .entry-layout {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 380px;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
         gap: 16px;
         align-items: start;
-    }
-    .entry-layout-equal {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-    .entry-layout-equal .entry-side .html-mode-options {
-        grid-template-columns: 1fr 1fr;
     }
     .entry-main {
         min-width: 0;
@@ -25,7 +19,7 @@
         -webkit-overflow-scrolling: touch;
     }
     .entry-side .html-mode-options {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 1fr;
     }
     .html-mode-panel {
         border: 1px solid #dbe3f0;
@@ -102,8 +96,7 @@
         margin-top: 8px;
     }
     @media (max-width: 1100px) {
-        .entry-layout,
-        .entry-layout-equal {
+        .entry-layout {
             grid-template-columns: 1fr;
         }
         .entry-side {
@@ -111,7 +104,7 @@
             max-height: none;
             overflow: visible;
         }
-        .entry-layout-equal .entry-side .html-mode-options {
+        .entry-side .html-mode-options {
             grid-template-columns: 1fr;
         }
     }

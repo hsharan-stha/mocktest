@@ -6,7 +6,7 @@
     </x-slot>
 
     <div class="py-6">
-        <div class="max-w-[1400px] mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-[1600px] mx-auto sm:px-6 lg:px-8">
             @include('pages.partials.html-mode-preview')
             <div class="entry-layout">
             <div class="entry-main">
