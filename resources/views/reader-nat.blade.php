@@ -1259,15 +1259,35 @@
                 <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-expanded="false" aria-controls="questionTypeTabs" title="問題タイプを開く">☰</button>
             </div>
             <div class="question-type-tabs" id="questionTypeTabs">
+                @php
+                    $toJapaneseLabel = function ($name) {
+                        $label = trim((string) $name);
+                        if ($label === '') {
+                            return $label;
+                        }
+                        $label = preg_replace('/listening/i', '聴解', $label);
+                        $label = preg_replace('/listen/i', '聴解', $label);
+                        $label = preg_replace('/vocabulary/i', '文字・語彙', $label);
+                        $label = preg_replace('/reading/i', '読解', $label);
+                        $label = preg_replace('/grammar/i', '文法', $label);
+                        $label = preg_replace('/kanji/i', '漢字', $label);
+                        $label = preg_replace('/\s+/', ' ', $label);
+                        $label = preg_replace('/([A-Za-z0-9])([\x{3040}-\x{30ff}\x{4e00}-\x{9faf}])/u', '$1 $2', $label);
+                        return trim($label);
+                    };
+                @endphp
                 @foreach ($questionsByType as $index => $typeGroup)
+                    @php
+                        $typeLabel = $toJapaneseLabel($typeGroup['type']->type);
+                    @endphp
                     <button type="button" class="type-tab {{ $index === 0 ? 'active' : '' }}" 
                             data-type="{{ $typeGroup['type']->id }}"
                             data-timer="{{ $typeGroup['type']->timer ?? '' }}"
-                            title="{{ $typeGroup['type']->type }}"
+                            title="{{ $typeLabel }}"
                             tabindex="-1"
                             aria-disabled="true">
                         <div>
-                            {{ $typeGroup['type']->type }}
+                            {{ $typeLabel }}
                             @if(count($typeGroup['sub_sections']) > 0)
                                 <span style="font-size: 11px; color: #999; font-weight: normal;">
                                     ({{ count($typeGroup['sub_sections']) }}セクション)
@@ -1325,7 +1345,7 @@
                              data-sub-section="{{ $subSection ? $subSection->id : 'none' }}">
                             @if($subSection)
                                 <div class="question-section-header">
-                                    {{ $subSection->name }}
+                                    {{ $toJapaneseLabel($subSection->name) }}
                                     @if(isset($subSectionGroup['chunk_index']) && $subSectionGroup['chunk_index'] > 0)
                                         <span style="font-size: 14px; font-weight: normal; color: #666;">({{ $subSectionGroup['chunk_index'] + 1 }}ページ)</span>
                                     @endif
@@ -1438,7 +1458,7 @@
                                         $isFirst = ($page === reset($subSectionPages));
                                     @endphp
                                     @if($isFirst)
-                                        <div class="question-section-header">{{ $subSection->name }}</div>
+                                        <div class="question-section-header">{{ $toJapaneseLabel($subSection->name) }}</div>
                                     @endif
                                 @endif
                                 <div class="question-number">{{ $questionNumber }}).</div>
