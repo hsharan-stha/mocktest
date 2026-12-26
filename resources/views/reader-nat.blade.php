@@ -278,12 +278,19 @@
         }
         
         .question-number {
-            font-size: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 48px;
+            height: 48px;
+            padding: 0 12px;
+            font-size: 28px;
             font-weight: bold;
             color: #0066cc;
             margin-bottom: 10px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid #e0e0e0;
+            border: 2px solid #0066cc;
+            border-radius: 999px;
+            background: #f0f7ff;
         }
 
         .question-section-header {
@@ -820,7 +827,9 @@
             }
 
             .question-number {
-                font-size: 28px;
+                min-width: 40px;
+                height: 40px;
+                font-size: 22px;
             }
 
             .question-section-header {
@@ -983,7 +992,9 @@
             }
 
             .question-number {
-                font-size: 22px;
+                min-width: 36px;
+                height: 36px;
+                font-size: 18px;
             }
 
             .question-section-header {
@@ -1295,6 +1306,9 @@
                     $plain = trim(html_entity_decode(strip_tags((string) $text), ENT_QUOTES, 'UTF-8'));
                     return $plain === '' || $plain === '-';
                 };
+                $questionHasMedia = function ($text) {
+                    return (bool) preg_match('/<(img|svg|video|audio|table)\b/i', (string) $text);
+                };
             @endphp
             @foreach ($questionsByType as $typeGroup)
                 @php
@@ -1333,8 +1347,10 @@
                                      data-correct="{{ $page->shuffled_correct_answer ?? $page->correct_answer }}"
                                      data-index="{{ $globalIndex }}"
                                      data-question-number="{{ $questionNumber }}">
-                                    <div class="question-number">Question {{ $questionNumber }}</div>
+                                    <div class="question-number">{{ $questionNumber }}</div>
+                                    @if($questionHasMedia($page->question))
                                     <div class="question-text">{!! $page->question !!}</div>
+                                    @endif
                                     
                                     <!-- Question Media (Image and Audio) -->
                                     @if($page->page_image || $page->page_html)
@@ -1433,8 +1449,10 @@
                                         <div class="question-section-header">{{ $subSection->name }}</div>
                                     @endif
                                 @endif
-                                <div class="question-number">Question {{ $questionNumber }}</div>
+                                <div class="question-number">{{ $questionNumber }}</div>
+                                @if($questionHasMedia($page->question))
                                 <div class="question-text">{!! $page->question !!}</div>
+                                @endif
                                 
                                 <!-- Question Media (Image and Audio) -->
                                 @if($page->page_image || $page->page_html)
@@ -1948,7 +1966,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const userAnswer = answers[index];
             const questionTextEl = q.querySelector('.question-text');
             const questionNumber = Number(q.dataset.questionNumber);
-            const questionText = questionTextEl ? questionTextEl.textContent.trim() : 'Question ' + questionNumber;
+            const questionText = questionTextEl ? questionTextEl.textContent.trim() : '';
             
             // Check if answer is incorrect or not answered
             if (!userAnswer || userAnswer !== correctAnswer) {
@@ -2013,9 +2031,9 @@ document.addEventListener("DOMContentLoaded", function () {
             answerItem.className = 'incorrect-answer-item';
             answerItem.innerHTML = `
                 <div class="incorrect-question-header">
-                    <div class="incorrect-question-number">Question ${item.questionNumber}</div>
+                    <div class="incorrect-question-number">${item.questionNumber}</div>
                 </div>
-                <div class="incorrect-question-text">${escapeHtml(item.questionText)}</div>
+                ${item.questionText ? `<div class="incorrect-question-text">${escapeHtml(item.questionText)}</div>` : ''}
                 <div class="answer-comparison">
                     <div class="answer-box your-answer-box">
                         <div class="answer-label your-answer-label">Your Answer</div>
