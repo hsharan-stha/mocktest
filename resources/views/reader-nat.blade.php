@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NAT Test - Exam</title>
+    <title>NATテスト - 試験</title>
     <style>
         * {
             margin: 0;
@@ -1216,33 +1216,33 @@
     </style>
 </head>
 <body>
-    <div id="imageDialog" class="image-dialog" role="dialog" aria-modal="true" aria-label="Large image view">
-        <button type="button" class="image-dialog-close" id="imageDialogClose" aria-label="Close image">&times;</button>
-        <img id="imageDialogImg" alt="Large question image">
+    <div id="imageDialog" class="image-dialog" role="dialog" aria-modal="true" aria-label="画像を拡大表示">
+        <button type="button" class="image-dialog-close" id="imageDialogClose" aria-label="画像を閉じる">&times;</button>
+        <img id="imageDialogImg" alt="問題画像">
     </div>
 
     <div id="examineeModal" class="examinee-modal" style="display: block;" role="dialog" aria-modal="true" aria-labelledby="examineeModalTitle">
         <div class="examinee-modal-content">
-            <div id="examineeModalTitle" class="examinee-modal-header">Examinee Information</div>
+            <div id="examineeModalTitle" class="examinee-modal-header">受験者情報</div>
             <form id="examineeForm">
                 <div class="examinee-form-group">
-                    <label for="examinee_name">Name <span style="color: red;">*</span></label>
+                    <label for="examinee_name">氏名 <span style="color: red;">*</span></label>
                     <input type="text" id="examinee_name" name="examinee_name" required>
                 </div>
                 <div class="examinee-form-group">
-                    <label for="examinee_email">Email <span style="color: red;">*</span></label>
+                    <label for="examinee_email">メールアドレス <span style="color: red;">*</span></label>
                     <input type="email" id="examinee_email" name="examinee_email" required>
                 </div>
                 <div class="examinee-form-group">
-                    <label for="examinee_phone">Phone</label>
+                    <label for="examinee_phone">電話番号</label>
                     <input type="text" id="examinee_phone" name="examinee_phone">
                 </div>
                 <div class="examinee-form-group">
-                    <label for="examinee_notes">Additional Notes</label>
-                    <textarea id="examinee_notes" name="examinee_notes" placeholder="Any additional information..."></textarea>
+                    <label for="examinee_notes">備考</label>
+                    <textarea id="examinee_notes" name="examinee_notes" placeholder="その他の情報があれば入力してください"></textarea>
                 </div>
                 <div class="examinee-modal-actions">
-                    <button type="submit" class="btn-start-exam" id="btnStartExam">Start Exam</button>
+                    <button type="submit" class="btn-start-exam" id="btnStartExam">試験を開始</button>
                 </div>
             </form>
         </div>
@@ -1253,10 +1253,10 @@
         <div class="exam-sidebar collapsed" id="examSidebar">
             <div class="sidebar-header">
                 <div class="sidebar-header-text">
-                    <div class="sidebar-title">Question Types</div>
-                    <div class="sidebar-timer" id="sidebar-timer">Time Left: 20:00</div>
+                    <div class="sidebar-title">問題タイプ</div>
+                    <div class="sidebar-timer" id="sidebar-timer">残り時間: 20:00</div>
                 </div>
-                <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-expanded="false" aria-controls="questionTypeTabs" title="Expand question types">☰</button>
+                <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-expanded="false" aria-controls="questionTypeTabs" title="問題タイプを開く">☰</button>
             </div>
             <div class="question-type-tabs" id="questionTypeTabs">
                 @foreach ($questionsByType as $index => $typeGroup)
@@ -1270,13 +1270,13 @@
                             {{ $typeGroup['type']->type }}
                             @if(count($typeGroup['sub_sections']) > 0)
                                 <span style="font-size: 11px; color: #999; font-weight: normal;">
-                                    ({{ count($typeGroup['sub_sections']) }} {{ count($typeGroup['sub_sections']) == 1 ? 'section' : 'sections' }})
+                                    ({{ count($typeGroup['sub_sections']) }}セクション)
                                 </span>
                             @endif
                         </div>
                         <span class="type-tab-count">{{ count($typeGroup['pages']) }}</span>
                         @if($typeGroup['type']->timer)
-                            <span class="type-tab-timer" id="type-timer-{{ $typeGroup['type']->id }}">Timer: {{ $typeGroup['type']->timer }}:00</span>
+                            <span class="type-tab-timer" id="type-timer-{{ $typeGroup['type']->id }}">タイマー: {{ $typeGroup['type']->timer }}:00</span>
                         @endif
                     </button>
                 @endforeach
@@ -1288,8 +1288,8 @@
             <!-- Header -->
             <div class="exam-header">
                 <div class="exam-header-content">
-                    <div class="exam-title">NAT Test - Exam</div>
-                    <div class="timer-display" id="timer">Time Left: 20:00</div>
+                    <div class="exam-title">NATテスト - 試験</div>
+                    <div class="timer-display" id="timer">残り時間: 20:00</div>
                 </div>
             </div>
 
@@ -1327,7 +1327,7 @@
                                 <div class="question-section-header">
                                     {{ $subSection->name }}
                                     @if(isset($subSectionGroup['chunk_index']) && $subSectionGroup['chunk_index'] > 0)
-                                        <span style="font-size: 14px; font-weight: normal; color: #666;">(Page {{ $subSectionGroup['chunk_index'] + 1 }})</span>
+                                        <span style="font-size: 14px; font-weight: normal; color: #666;">({{ $subSectionGroup['chunk_index'] + 1 }}ページ)</span>
                                     @endif
                                 </div>
                             @endif
@@ -1350,7 +1350,7 @@
                                         @if($page->page_image)
                                             <div class="question-image-container">
                                                 <img src="{{ asset($page->page_image) }}" 
-                                                     alt="Question Image" 
+                                                     alt="問題画像" 
                                                      class="question-image"
                                                      onerror="this.style.display='none';">
                                             </div>
@@ -1362,7 +1362,7 @@
                                                     <button type="button" 
                                                             class="audio-play-button" 
                                                             onclick="toggleAudio('audio-player-{{ $page->id }}', this)"
-                                                            aria-label="Play audio"
+                                                            aria-label="音声を再生"
                                                             id="audio-btn-{{ $page->id }}">
                                                         <svg id="play-icon-{{ $page->id }}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
@@ -1373,7 +1373,7 @@
                                                         </svg>
                                                     </button>
                                                     <div style="flex: 1;">
-                                                        <div class="audio-label">Listen to the audio</div>
+                                                        <div class="audio-label">音声を聞いてください</div>
                                                         <div class="audio-player">
                                                             <audio id="audio-player-{{ $page->id }}" 
                                                                    controls
@@ -1385,7 +1385,7 @@
                                                                 <source src="{{ asset($page->page_html) }}" type="audio/mpeg">
                                                                 <source src="{{ asset($page->page_html) }}" type="audio/wav">
                                                                 <source src="{{ asset($page->page_html) }}" type="audio/ogg">
-                                                                Your browser does not support the audio element.
+                                                                お使いのブラウザは音声再生に対応していません。
                                                             </audio>
                                                         </div>
                                                     </div>
@@ -1450,7 +1450,7 @@
                                     @if($page->page_image)
                                         <div class="question-image-container">
                                             <img src="{{ asset($page->page_image) }}" 
-                                                 alt="Question Image" 
+                                                 alt="問題画像" 
                                                  class="question-image"
                                                  onerror="this.style.display='none';">
                                         </div>
@@ -1462,7 +1462,7 @@
                                                 <button type="button" 
                                                         class="audio-play-button" 
                                                         onclick="toggleAudio('audio-player-{{ $page->id }}', this)"
-                                                        aria-label="Play audio"
+                                                        aria-label="音声を再生"
                                                         id="audio-btn-{{ $page->id }}">
                                                     <svg id="play-icon-{{ $page->id }}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
@@ -1473,7 +1473,7 @@
                                                     </svg>
                                         </button>
                                                 <div style="flex: 1;">
-                                                    <div class="audio-label">Listen to the audio</div>
+                                                    <div class="audio-label">音声を聞いてください</div>
                                                     <div class="audio-player">
                                                         <audio id="audio-player-{{ $page->id }}" 
                                                                controls
@@ -1485,7 +1485,7 @@
                                                             <source src="{{ asset($page->page_html) }}" type="audio/mpeg">
                                                             <source src="{{ asset($page->page_html) }}" type="audio/wav">
                                                             <source src="{{ asset($page->page_html) }}" type="audio/ogg">
-                                                            Your browser does not support the audio element.
+                                                            お使いのブラウザは音声再生に対応していません。
                                                         </audio>
                                                     </div>
                                                 </div>
@@ -1526,45 +1526,45 @@
 
         <!-- Navigation Section -->
         <div class="navigation-section">
-            <button class="nav-button btn-previous" id="btn-previous" onclick="previousQuestion()" disabled>Previous</button>
+            <button class="nav-button btn-previous" id="btn-previous" onclick="previousQuestion()" disabled>前へ</button>
             <div id="question-indicator">
-                Page 1
+                1ページ
             </div>
-            <button class="nav-button btn-next" id="btn-next" onclick="nextQuestion()">Next</button>
-            <button class="nav-button btn-submit hidden" id="btn-submit" onclick="submitExam()">Submit Exam</button>
+            <button class="nav-button btn-next" id="btn-next" onclick="nextQuestion()">次へ</button>
+            <button class="nav-button btn-submit hidden" id="btn-submit" onclick="submitExam()">試験を提出</button>
         </div>
 
         <!-- Result Section -->
         <div id="result" class="hidden">
             <div class="result-container">
                 <div class="result-header">
-                    <div class="result-title">Exam Completed!</div>
+                    <div class="result-title">試験が終了しました</div>
                 </div>
                 <div class="result-score" id="result-score">0%</div>
                 <div class="result-stats">
                     <div class="stat-box">
                         <div class="stat-value" id="stat-total">0</div>
-                        <div class="stat-label">Total Questions</div>
+                        <div class="stat-label">問題数</div>
                     </div>
                     <div class="stat-box stat-correct">
                         <div class="stat-value" id="stat-correct">0</div>
-                        <div class="stat-label">Correct</div>
+                        <div class="stat-label">正解</div>
                     </div>
                     <div class="stat-box stat-incorrect">
                         <div class="stat-value" id="stat-incorrect">0</div>
-                        <div class="stat-label">Incorrect</div>
+                        <div class="stat-label">不正解</div>
                     </div>
                 </div>
                 
                 <!-- Incorrect Answers Section -->
                 <div class="incorrect-answers-section" id="incorrect-answers-section" style="display: none;">
-                    <div class="incorrect-answers-title">Review Incorrect Answers</div>
+                    <div class="incorrect-answers-title">不正解の確認</div>
                     <div id="incorrect-answers-list"></div>
                 </div>
                 
                 <div class="result-actions">
-                    <a href="{{ route('library.index') }}" class="nav-button btn-next">Back to Library</a>
-                    <a href="{{ route('reader.read', ['book_id' => $book_id]) }}" class="nav-button btn-submit">Retry Exam</a>
+                    <a href="{{ route('library.index') }}" class="nav-button btn-next">ライブラリに戻る</a>
+                    <a href="{{ route('reader.read', ['book_id' => $book_id]) }}" class="nav-button btn-submit">もう一度受験</a>
                 </div>
             </div>
         </div>
@@ -1707,12 +1707,12 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             
             const timeStr = formatTime(remaining);
-            timerEl.textContent = `Time Left: ${timeStr}`;
+            timerEl.textContent = `残り時間: ${timeStr}`;
             
             // Update sidebar timer for this type
             const typeTimerEl = document.getElementById(`type-timer-${typeId}`);
             if (typeTimerEl) {
-                typeTimerEl.textContent = `Timer: ${timeStr}`;
+                typeTimerEl.textContent = `タイマー: ${timeStr}`;
             }
         } else {
             // Use global timer
@@ -1725,7 +1725,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             
             const timeStr = formatTime(remaining);
-            timerEl.textContent = `Time Left: ${timeStr}`;
+            timerEl.textContent = `残り時間: ${timeStr}`;
         }
         
         // Update sidebar timer
@@ -1738,7 +1738,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function updateQuestionIndicator(index) {
         // Show current page number and total pages (question containers)
         const totalPages = questions.length;
-        document.getElementById("question-indicator").textContent = `Page ${index + 1} of ${totalPages}`;
+        document.getElementById("question-indicator").textContent = `${index + 1} / ${totalPages}ページ`;
     }
     
     function updateActiveTab(typeId) {
@@ -1847,7 +1847,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (examSubmitted || !examAttemptId) {
             return;
         }
-        if (!skipConfirm && !confirm("Are you sure you want to submit the exam? You cannot change your answers after submission.")) {
+        if (!skipConfirm && !confirm("試験を提出しますか？提出後は回答を変更できません。")) {
             return;
         }
 
@@ -1914,7 +1914,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         } catch (error) {
             console.error('Error submitting exam:', error);
-            alert(error.message || 'Unable to save exam results. Please try again.');
+            alert(error.message || '試験結果を保存できませんでした。もう一度お試しください。');
         }
         
         showResult();
@@ -1969,7 +1969,7 @@ document.addEventListener("DOMContentLoaded", function () {
             
             // Check if answer is incorrect or not answered
             if (!userAnswer || userAnswer !== correctAnswer) {
-                const userAnswerText = userAnswer ? getOptionText(q, userAnswer) : 'Not answered';
+                const userAnswerText = userAnswer ? getOptionText(q, userAnswer) : '未回答';
                 const correctAnswerText = getOptionText(q, correctAnswer);
                 const userAnswerLabel = userAnswer ? getOptionLabel(userAnswer) : 'N/A';
                 const correctAnswerLabel = getOptionLabel(correctAnswer);
@@ -2017,8 +2017,8 @@ document.addEventListener("DOMContentLoaded", function () {
             section.style.display = 'block';
             list.innerHTML = `
                 <div class="no-incorrect">
-                    <p style="font-size: 20px; color: #28a745; font-weight: bold; margin-bottom: 10px;">🎉 Perfect Score!</p>
-                    <p>You answered all questions correctly. Excellent work!</p>
+                    <p style="font-size: 20px; color: #28a745; font-weight: bold; margin-bottom: 10px;">満点です！</p>
+                    <p>すべての問題に正解しました。すばらしい結果です。</p>
                 </div>
             `;
             return;
@@ -2034,14 +2034,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 <div class="question-media incorrect-question-media">
                     ${item.imageSrc ? `
                         <div class="question-image-container">
-                            <img src="${escapeHtml(item.imageSrc)}" alt="Question Image" class="question-image">
+                            <img src="${escapeHtml(item.imageSrc)}" alt="問題画像" class="question-image">
                         </div>
                     ` : ''}
                     ${item.audioSrc ? `
                         <div class="question-audio-container">
                             <div class="audio-player-wrapper">
                                 <div style="flex: 1;">
-                                    <div class="audio-label">Listen to the audio</div>
+                                    <div class="audio-label">音声を聞いてください</div>
                                     <div class="audio-player">
                                         <audio controls preload="metadata" src="${escapeHtml(item.audioSrc)}"></audio>
                                     </div>
@@ -2059,13 +2059,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 ${mediaHtml}
                 <div class="answer-comparison">
                     <div class="answer-box your-answer-box">
-                        <div class="answer-label your-answer-label">Your Answer</div>
+                        <div class="answer-label your-answer-label">あなたの回答</div>
                         <div class="answer-value">
                             <strong>${item.userAnswerLabel}.</strong> ${item.userAnswer === '0' ? escapeHtml(item.userAnswerText) : item.userAnswerText}
                         </div>
                     </div>
                     <div class="answer-box correct-answer-box">
-                        <div class="answer-label correct-answer-label">Correct Answer</div>
+                        <div class="answer-label correct-answer-label">正解</div>
                         <div class="answer-value">
                             <strong>${item.correctAnswerLabel}.</strong> ${item.correctAnswerText}
                         </div>
@@ -2106,10 +2106,10 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
             }
             const timeStr = formatTime(remaining);
-            timerEl.textContent = `Time Left: ${timeStr}`;
+            timerEl.textContent = `残り時間: ${timeStr}`;
             const sidebarTimer = document.getElementById('sidebar-timer');
             if (sidebarTimer) {
-                sidebarTimer.textContent = `Time Left: ${timeStr}`;
+                sidebarTimer.textContent = `残り時間: ${timeStr}`;
             }
         }
     }
@@ -2138,7 +2138,7 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
         imageDialogImg.src = src;
-        imageDialogImg.alt = alt || "Large image";
+        imageDialogImg.alt = alt || "拡大画像";
         imageDialog.classList.add("open");
     }
 
@@ -2193,7 +2193,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         examSidebar.classList.toggle('collapsed', collapsed);
         sidebarToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-        sidebarToggle.title = collapsed ? 'Expand question types' : 'Collapse question types';
+        sidebarToggle.title = collapsed ? '問題タイプを開く' : '問題タイプを閉じる';
         sidebarToggle.textContent = collapsed ? '☰' : '⟨';
     }
 
@@ -2321,7 +2321,7 @@ document.addEventListener("DOMContentLoaded", function () {
             startExam();
         } catch (error) {
             console.error('Error starting exam:', error);
-            alert(error.message || 'Unable to start exam. Please try again.');
+            alert(error.message || '試験を開始できませんでした。もう一度お試しください。');
             startButton.disabled = false;
         }
     });

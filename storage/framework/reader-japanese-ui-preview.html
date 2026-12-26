@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NATテスト - 試験</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; background: #f5f5f5; color: #333; }
+.exam-layout { display: flex; min-height: 100vh; }
+.exam-sidebar { width: 180px; background: #fff; border-right: 2px solid #e0e0e0; }
+.sidebar-header { padding: 10px 12px; background: linear-gradient(135deg, #0066cc 0%, #0088ff 100%); color: #fff; }
+.sidebar-title { font-size: 14px; font-weight: bold; }
+.sidebar-timer { font-size: 12px; }
+.type-tab { display: block; width: 100%; padding: 8px 10px; text-align: left; border: none; background: #fff; border-left: 4px solid #0066cc; }
+.exam-main { flex: 1; display: flex; flex-direction: column; }
+.exam-header { background: #fff; padding: 12px 18px; border-bottom: 2px solid #e0e0e0; display: flex; justify-content: space-between; }
+.exam-title { font-size: 22px; font-weight: bold; }
+.timer-display { font-size: 20px; font-weight: bold; color: #0066cc; }
+.exam-container { padding: 18px; flex: 1; }
+.question-number { font-size: 36px; font-weight: bold; color: #0066cc; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid #e0e0e0; }
+.question-text { font-size: 28px; margin-bottom: 12px; }
+.audio-label { font-size: 14px; color: #666; margin: 12px 0 8px; }
+.navigation-section { background: #fff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+.nav-button { padding: 14px 32px; font-size: 22px; font-weight: bold; border: none; border-radius: 5px; color: #fff; }
+.btn-previous { background: #6c757d; }
+.btn-next { background: #0066cc; }
+#question-indicator { font-size: 22px; font-weight: bold; color: #666; }
+.modal { max-width: 480px; margin: 24px auto; background: #fff; padding: 24px; border-radius: 8px; }
+.modal h2 { margin-top: 0; }
+label { display: block; margin: 10px 0 4px; }
+input, textarea { width: 100%; padding: 8px; }
+.btn-start-exam { margin-top: 16px; background: #F79D52; color: #fff; border: none; padding: 12px 24px; font-size: 18px; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="modal" id="examinee">
+  <h2>受験者情報</h2>
+  <label>氏名 *</label><input>
+  <label>メールアドレス *</label><input>
+  <label>電話番号</label><input>
+  <label>備考</label><textarea placeholder="その他の情報があれば入力してください"></textarea>
+  <button class="btn-start-exam" id="startBtn">試験を開始</button>
+</div>
+<div class="exam-layout" id="exam" hidden>
+  <aside class="exam-sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">問題タイプ</div>
+      <div class="sidebar-timer">残り時間: 20:00</div>
+    </div>
+    <button class="type-tab">文字・語彙<br><small>(2セクション)</small><br><small>タイマー: 20:00</small></button>
+  </aside>
+  <div class="exam-main">
+    <div class="exam-header">
+      <div class="exam-title">NATテスト - 試験</div>
+      <div class="timer-display">残り時間: 20:00</div>
+    </div>
+    <div class="exam-container">
+      <div class="question-number">1).</div>
+      <div class="question-text">q</div>
+      <div class="audio-label">音声を聞いてください</div>
+    </div>
+    <div class="navigation-section">
+      <button class="nav-button btn-previous" disabled>前へ</button>
+      <div id="question-indicator">1 / 24ページ</div>
+      <button class="nav-button btn-next">次へ</button>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('startBtn').addEventListener('click', function() {
+  document.getElementById('examinee').hidden = true;
+  document.getElementById('exam').hidden = false;
+});
+window.__preview = function() {
+  const examVisible = !document.getElementById('exam').hidden;
+  const root = examVisible ? document.getElementById('exam') : document.getElementById('examinee');
+  return {
+    examVisible,
+    text: root.innerText,
+    hasEnglishUi: /\b(Previous|Next|Submit|Question Types|Time Left|Start Exam|Examinee)\b/.test(root.innerText)
+  };
+};
+</script>
+</body>
+</html>
