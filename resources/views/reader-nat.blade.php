@@ -686,6 +686,14 @@
             flex: 1;
             min-width: 200px;
         }
+
+        .incorrect-question-media {
+            margin: 12px 0 4px;
+        }
+
+        .incorrect-question-media .question-image {
+            max-height: 240px;
+        }
         
         .answer-comparison {
             display: grid;
@@ -1949,6 +1957,15 @@ document.addEventListener("DOMContentLoaded", function () {
             const questionTextEl = q.querySelector('.question-text');
             const questionNumber = Number(q.dataset.questionNumber);
             const questionText = questionTextEl ? questionTextEl.textContent.trim() : '';
+            const questionImage = q.querySelector('.question-image');
+            const questionAudio = q.querySelector('.question-audio-container audio');
+            const imageSrc = questionImage && questionImage.style.display !== 'none'
+                ? (questionImage.currentSrc || questionImage.getAttribute('src') || '')
+                : '';
+            const audioSource = questionAudio ? questionAudio.querySelector('source') : null;
+            const audioSrc = questionAudio
+                ? (audioSource?.getAttribute('src') || questionAudio.currentSrc || questionAudio.getAttribute('src') || '')
+                : '';
             
             // Check if answer is incorrect or not answered
             if (!userAnswer || userAnswer !== correctAnswer) {
@@ -1960,6 +1977,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 incorrectAnswers.push({
                     questionNumber: questionNumber,
                     questionText: questionText,
+                    imageSrc: imageSrc,
+                    audioSrc: audioSrc,
                     userAnswer: userAnswer || '0',
                     userAnswerText: userAnswerText,
                     userAnswerLabel: userAnswerLabel,
@@ -2011,11 +2030,33 @@ document.addEventListener("DOMContentLoaded", function () {
         incorrectAnswers.forEach(item => {
             const answerItem = document.createElement('div');
             answerItem.className = 'incorrect-answer-item';
+            const mediaHtml = (item.imageSrc || item.audioSrc) ? `
+                <div class="question-media incorrect-question-media">
+                    ${item.imageSrc ? `
+                        <div class="question-image-container">
+                            <img src="${escapeHtml(item.imageSrc)}" alt="Question Image" class="question-image">
+                        </div>
+                    ` : ''}
+                    ${item.audioSrc ? `
+                        <div class="question-audio-container">
+                            <div class="audio-player-wrapper">
+                                <div style="flex: 1;">
+                                    <div class="audio-label">Listen to the audio</div>
+                                    <div class="audio-player">
+                                        <audio controls preload="metadata" src="${escapeHtml(item.audioSrc)}"></audio>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            ` : '';
             answerItem.innerHTML = `
                 <div class="incorrect-question-header">
                     <div class="incorrect-question-number">${item.questionNumber}).</div>
                 </div>
                 <div class="incorrect-question-text">${escapeHtml(item.questionText)}</div>
+                ${mediaHtml}
                 <div class="answer-comparison">
                     <div class="answer-box your-answer-box">
                         <div class="answer-label your-answer-label">Your Answer</div>
