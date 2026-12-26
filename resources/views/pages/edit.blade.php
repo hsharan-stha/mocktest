@@ -6,7 +6,10 @@
     </x-slot>
 
     <div class="py-6">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-[1400px] mx-auto sm:px-6 lg:px-8">
+            @include('pages.partials.html-mode-preview')
+            <div class="entry-layout">
+            <div class="entry-main">
 
             @if (session('success'))
                 <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative">
@@ -322,10 +325,10 @@
                     </div>
                 </form>
             </div>
+            </div>
 
-            @include('pages.partials.html-mode-preview')
-
-            <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg p-6 mb-5">
+            <aside class="entry-side">
+            <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg p-4 mb-5">
                 <div class="html-mode-panel">
                     <div class="html-mode-panel-header">
                         <h3>HTML display</h3>
@@ -334,7 +337,7 @@
                             HTML mode
                         </label>
                     </div>
-                    <p class="html-mode-help">Preview only. The edit form above stays the same.</p>
+                    <p class="html-mode-help">Question and options preview.</p>
                     <div class="html-mode-item">
                         <span class="html-mode-label">Question</span>
                         <div class="html-mode-content" id="editPreviewQuestion"></div>
@@ -358,6 +361,8 @@
                         </div>
                     </div>
                 </div>
+            </div>
+            </aside>
             </div>
 
         </div>

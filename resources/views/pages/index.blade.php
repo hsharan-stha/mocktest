@@ -178,7 +178,10 @@
     </x-slot>
 
     <div class="py-6">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-[1600px] mx-auto sm:px-6 lg:px-8">
+            @include('pages.partials.html-mode-preview')
+            <div class="entry-layout">
+            <div class="entry-main">
 
             @if (session('success'))
                 <div class="mb-4 text-green-600 font-medium">
@@ -291,60 +294,6 @@
                     @endforelse
                     <li class="text-gray-500 hidden" id="pages-filter-empty">No pages match this filter.</li>
                 </ul>
-            </div>
-
-            @include('pages.partials.html-mode-preview')
-
-            <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg p-6 mb-5">
-                <div class="html-mode-panel">
-                    <div class="html-mode-panel-header">
-                        <h3>HTML display</h3>
-                        <label class="html-mode-toggle">
-                            <input type="checkbox" id="pagesHtmlModeToggle" checked>
-                            HTML mode
-                        </label>
-                    </div>
-                    <p class="html-mode-help">This section only shows how questions and options will look. The list and form above stay the same.</p>
-                    <div id="pages-html-preview-list">
-                        @forelse($pages as $page)
-                            <div
-                                class="html-mode-item pages-html-preview-item"
-                                data-type-id="{{ $page->type_id ?? '' }}"
-                                data-sub-section-id="{{ $page->sub_section_id ?? '' }}"
-                            >
-                                <span class="html-mode-label">Page {{ $page->pageno }} · Question</span>
-                                <div class="html-mode-content" data-html-source="question"></div>
-                                <div class="html-mode-options">
-                                    <div>
-                                        <span class="html-mode-label">Option 1</span>
-                                        <div class="html-mode-content" data-html-source="option1"></div>
-                                    </div>
-                                    <div>
-                                        <span class="html-mode-label">Option 2</span>
-                                        <div class="html-mode-content" data-html-source="option2"></div>
-                                    </div>
-                                    <div>
-                                        <span class="html-mode-label">Option 3</span>
-                                        <div class="html-mode-content" data-html-source="option3"></div>
-                                    </div>
-                                    <div>
-                                        <span class="html-mode-label">Option 4</span>
-                                        <div class="html-mode-content" data-html-source="option4"></div>
-                                    </div>
-                                </div>
-                                <script type="application/json" class="pages-html-preview-data">{!! json_encode([
-                                    'question' => $page->question,
-                                    'option1' => $page->option1,
-                                    'option2' => $page->option2,
-                                    'option3' => $page->option3,
-                                    'option4' => $page->option4,
-                                ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
-                            </div>
-                        @empty
-                            <p class="text-gray-500">No pages found.</p>
-                        @endforelse
-                    </div>
-                </div>
             </div>
 
             <!-- Add Question Form -->
@@ -576,39 +525,6 @@
                         </div>
                     </div>
                 </form>
-
-                <div class="html-mode-panel mt-6">
-                    <div class="html-mode-panel-header">
-                        <h4>HTML display</h4>
-                        <label class="html-mode-toggle">
-                            <input type="checkbox" id="addFormHtmlModeToggle" checked>
-                            HTML mode
-                        </label>
-                    </div>
-                    <p class="html-mode-help">Preview only. Type in the form above to see question and options here.</p>
-                    <div class="html-mode-item">
-                        <span class="html-mode-label">Question</span>
-                        <div class="html-mode-content" id="addPreviewQuestion"></div>
-                        <div class="html-mode-options">
-                            <div>
-                                <span class="html-mode-label">Option 1</span>
-                                <div class="html-mode-content" id="addPreviewOption1"></div>
-                            </div>
-                            <div>
-                                <span class="html-mode-label">Option 2</span>
-                                <div class="html-mode-content" id="addPreviewOption2"></div>
-                            </div>
-                            <div>
-                                <span class="html-mode-label">Option 3</span>
-                                <div class="html-mode-content" id="addPreviewOption3"></div>
-                            </div>
-                            <div>
-                                <span class="html-mode-label">Option 4</span>
-                                <div class="html-mode-content" id="addPreviewOption4"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
 
             <!-- Upload Questions Excel Form -->
@@ -644,6 +560,98 @@
                         Upload Questions
                     </button>
                 </form>
+            </div>
+
+            </div>
+
+            <aside class="entry-side">
+                <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg p-4 mb-5">
+                    <div class="html-mode-panel">
+                        <div class="html-mode-panel-header">
+                            <h4>HTML display</h4>
+                            <label class="html-mode-toggle">
+                                <input type="checkbox" id="addFormHtmlModeToggle" checked>
+                                HTML mode
+                            </label>
+                        </div>
+                        <p class="html-mode-help">Live preview of the add form.</p>
+                        <div class="html-mode-item">
+                            <span class="html-mode-label">Question</span>
+                            <div class="html-mode-content" id="addPreviewQuestion"></div>
+                            <div class="html-mode-options">
+                                <div>
+                                    <span class="html-mode-label">Option 1</span>
+                                    <div class="html-mode-content" id="addPreviewOption1"></div>
+                                </div>
+                                <div>
+                                    <span class="html-mode-label">Option 2</span>
+                                    <div class="html-mode-content" id="addPreviewOption2"></div>
+                                </div>
+                                <div>
+                                    <span class="html-mode-label">Option 3</span>
+                                    <div class="html-mode-content" id="addPreviewOption3"></div>
+                                </div>
+                                <div>
+                                    <span class="html-mode-label">Option 4</span>
+                                    <div class="html-mode-content" id="addPreviewOption4"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg p-4 mb-5">
+                    <div class="html-mode-panel">
+                        <div class="html-mode-panel-header">
+                            <h3>HTML display</h3>
+                            <label class="html-mode-toggle">
+                                <input type="checkbox" id="pagesHtmlModeToggle" checked>
+                                HTML mode
+                            </label>
+                        </div>
+                        <p class="html-mode-help">Saved questions and options.</p>
+                        <div id="pages-html-preview-list">
+                            @forelse($pages as $page)
+                                <div
+                                    class="html-mode-item pages-html-preview-item"
+                                    data-type-id="{{ $page->type_id ?? '' }}"
+                                    data-sub-section-id="{{ $page->sub_section_id ?? '' }}"
+                                >
+                                    <span class="html-mode-label">Page {{ $page->pageno }} · Question</span>
+                                    <div class="html-mode-content" data-html-source="question"></div>
+                                    <div class="html-mode-options">
+                                        <div>
+                                            <span class="html-mode-label">Option 1</span>
+                                            <div class="html-mode-content" data-html-source="option1"></div>
+                                        </div>
+                                        <div>
+                                            <span class="html-mode-label">Option 2</span>
+                                            <div class="html-mode-content" data-html-source="option2"></div>
+                                        </div>
+                                        <div>
+                                            <span class="html-mode-label">Option 3</span>
+                                            <div class="html-mode-content" data-html-source="option3"></div>
+                                        </div>
+                                        <div>
+                                            <span class="html-mode-label">Option 4</span>
+                                            <div class="html-mode-content" data-html-source="option4"></div>
+                                        </div>
+                                    </div>
+                                    <script type="application/json" class="pages-html-preview-data">{!! json_encode([
+                                        'question' => $page->question,
+                                        'option1' => $page->option1,
+                                        'option2' => $page->option2,
+                                        'option3' => $page->option3,
+                                        'option4' => $page->option4,
+                                    ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+                                </div>
+                            @empty
+                                <p class="text-gray-500">No pages found.</p>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+            </aside>
             </div>
 
         </div>

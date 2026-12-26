@@ -1,4 +1,26 @@
 <style>
+    .entry-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 380px;
+        gap: 16px;
+        align-items: start;
+    }
+    .entry-main {
+        min-width: 0;
+    }
+    .entry-side {
+        position: sticky;
+        top: 16px;
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        -webkit-overflow-scrolling: touch;
+    }
+    .entry-side .html-mode-options {
+        grid-template-columns: 1fr;
+    }
     .html-mode-panel {
         border: 1px solid #dbe3f0;
         border-radius: 10px;
@@ -72,6 +94,16 @@
         grid-template-columns: 1fr 1fr;
         gap: 8px;
         margin-top: 8px;
+    }
+    @media (max-width: 1100px) {
+        .entry-layout {
+            grid-template-columns: 1fr;
+        }
+        .entry-side {
+            position: static;
+            max-height: none;
+            overflow: visible;
+        }
     }
     @media (max-width: 768px) {
         .html-mode-options {
