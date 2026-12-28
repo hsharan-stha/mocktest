@@ -398,16 +398,23 @@
             height: 24px;
         }
         
+        .audio-track { flex: 1; min-width: 0; }
         .audio-player {
-            flex: 1;
-            height: 40px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+            color: #333;
         }
-        
-        .audio-player audio {
-            width: 100%;
-            height: 40px;
-        }
-        
+        .audio-player input { min-width: 0; height: 32px; accent-color: #0075dc; }
+        .audio-seek { flex: 1 1 80px; width: 80px; }
+        .audio-volume:not([hidden]) { display: flex; align-items: center; gap: 4px; }
+        .audio-volume input { width: 65px; }
+        .audio-play-button.playing .play-icon,
+        .audio-play-button:not(.playing) .pause-icon { display: none; }
+
         .audio-label {
             font-size: 14px;
             color: #666;
@@ -1396,38 +1403,7 @@
                                         
                                         @if($page->page_html)
                                             <div class="question-audio-container">
-                                                <div class="audio-player-wrapper">
-                                                    <button type="button" 
-                                                            class="audio-play-button" 
-                                                            onclick="toggleAudio('audio-player-{{ $page->id }}', this)"
-                                                            aria-label="音声を再生"
-                                                            id="audio-btn-{{ $page->id }}">
-                                                        <svg id="play-icon-{{ $page->id }}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                        </svg>
-                                                        <svg id="pause-icon-{{ $page->id }}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="display: none;">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                        </svg>
-                                                    </button>
-                                                    <div style="flex: 1;">
-                                                        <div class="audio-label">音声を聞いてください</div>
-                                                        <div class="audio-player">
-                                                            <audio id="audio-player-{{ $page->id }}" 
-                                                                   controls
-                                                                   preload="none"
-                                                                   style="width: 100%; height: 40px;"
-                                                                   onplay="updatePlayButton('{{ $page->id }}', true)"
-                                                                   onpause="updatePlayButton('{{ $page->id }}', false)"
-                                                                   onended="resetAudioButton('{{ $page->id }}')">
-                                                                <source src="{{ asset($page->page_html) }}" type="audio/mpeg">
-                                                                <source src="{{ asset($page->page_html) }}" type="audio/wav">
-                                                                <source src="{{ asset($page->page_html) }}" type="audio/ogg">
-                                                                お使いのブラウザは音声再生に対応していません。
-                                                            </audio>
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                                <audio hidden preload="none" src="{{ asset($page->page_html) }}"></audio>
                                             </div>
                                         @endif
                                     </div>
@@ -1498,38 +1474,7 @@
                                     
                                     @if($page->page_html)
                                         <div class="question-audio-container">
-                                            <div class="audio-player-wrapper">
-                                                <button type="button" 
-                                                        class="audio-play-button" 
-                                                        onclick="toggleAudio('audio-player-{{ $page->id }}', this)"
-                                                        aria-label="音声を再生"
-                                                        id="audio-btn-{{ $page->id }}">
-                                                    <svg id="play-icon-{{ $page->id }}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                    </svg>
-                                                    <svg id="pause-icon-{{ $page->id }}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="display: none;">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                    </svg>
-                                        </button>
-                                                <div style="flex: 1;">
-                                                    <div class="audio-label">音声を聞いてください</div>
-                                                    <div class="audio-player">
-                                                        <audio id="audio-player-{{ $page->id }}" 
-                                                               controls
-                                                               preload="none"
-                                                               style="width: 100%; height: 40px;"
-                                                               onplay="updatePlayButton('{{ $page->id }}', true)"
-                                                               onpause="updatePlayButton('{{ $page->id }}', false)"
-                                                               onended="resetAudioButton('{{ $page->id }}')">
-                                                            <source src="{{ asset($page->page_html) }}" type="audio/mpeg">
-                                                            <source src="{{ asset($page->page_html) }}" type="audio/wav">
-                                                            <source src="{{ asset($page->page_html) }}" type="audio/ogg">
-                                                            お使いのブラウザは音声再生に対応していません。
-                                                        </audio>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                            <audio hidden preload="none" src="{{ asset($page->page_html) }}"></audio>
                                         </div>
                                     @endif
                                 </div>
@@ -1611,6 +1556,28 @@
     </div>
     </div>
 
+<template id="listening-controls">
+    <div class="audio-player-wrapper">
+        <button type="button" class="audio-play-button" aria-label="音声を再生">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/>
+                <path class="play-icon" d="M10 7v10l7-5z"/>
+                <path class="pause-icon" d="M8 8h3v8H8zm5 0h3v8h-3z"/>
+            </svg>
+        </button>
+        <div class="audio-track">
+            <div class="audio-label">音声を聞いてください</div>
+            <div class="audio-player">
+                <span class="audio-time">0:00 / 0:00</span>
+                <input class="audio-seek" type="range" min="0" step="0.1" value="0" disabled aria-label="再生位置">
+                <label class="audio-volume">音量
+                    <input type="range" min="0" max="1" step="0.01" value="1">
+                </label>
+            </div>
+            <span role="alert"></span>
+        </div>
+    </div>
+</template>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     const optionGroups = document.querySelectorAll('.options-container');
@@ -2110,14 +2077,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     ` : ''}
                     ${item.audioSrc ? `
                         <div class="question-audio-container">
-                            <div class="audio-player-wrapper">
-                                <div style="flex: 1;">
-                                    <div class="audio-label">音声を聞いてください</div>
-                                    <div class="audio-player">
-                                        <audio controls preload="metadata" src="${escapeHtml(item.audioSrc)}"></audio>
-                                    </div>
-                                </div>
-                            </div>
+                            <audio hidden preload="none" src="${escapeHtml(item.audioSrc)}"></audio>
                         </div>
                     ` : ''}
                 </div>
@@ -2144,6 +2104,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 </div>
             `;
             list.appendChild(answerItem);
+            setupListeningPlayers(answerItem);
         });
     }
     
@@ -2291,63 +2252,69 @@ document.addEventListener("DOMContentLoaded", function () {
         timerIntervalId = setInterval(updateTimer, 1000);
     }
     
-    // Audio control functions
-    window.toggleAudio = function(audioId, button) {
-        const audioElement = document.getElementById(audioId);
-        if (!audioElement) return;
-        
-        if (audioElement.paused) {
-            // Stop all other audios
-            document.querySelectorAll('audio').forEach(a => {
-                if (a !== audioElement && !a.paused) {
-                    a.pause();
-                    a.currentTime = 0;
-                    // Reset all buttons
-                    const pageId = a.id.replace('audio-player-', '');
-                    resetAudioButton(pageId);
+    // Listening controls
+    function formatAudioTime(seconds) {
+        if (!Number.isFinite(seconds)) return '0:00';
+        return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+    }
+
+    function stopOtherAudio(active) {
+        document.querySelectorAll('.question-audio-container audio').forEach(audio => {
+            if (audio !== active && !audio.paused) {
+                audio.pause();
+                audio.load();
+            }
+        });
+    }
+
+    function setupListeningPlayers(root) {
+        root.querySelectorAll('.question-audio-container audio').forEach(audio => {
+            const controls = document.getElementById('listening-controls').content.firstElementChild.cloneNode(true);
+            audio.after(controls);
+            const button = controls.querySelector('button');
+            const seek = controls.querySelector('.audio-seek');
+            const time = controls.querySelector('.audio-time');
+            const volume = controls.querySelector('.audio-volume input');
+            const error = controls.querySelector('[role="alert"]');
+
+            function refresh() {
+                const playing = !audio.paused && !audio.ended;
+                button.classList.toggle('playing', playing);
+                button.setAttribute('aria-label', playing ? '一時停止' : '音声を再生');
+                seek.disabled = !Number.isFinite(audio.duration) || audio.duration <= 0;
+                if (!seek.disabled) seek.max = audio.duration;
+                seek.value = audio.currentTime;
+                time.textContent = formatAudioTime(audio.currentTime) + ' / ' + formatAudioTime(audio.duration);
+            }
+
+            button.addEventListener('click', async () => {
+                if (!audio.paused) return audio.pause();
+                stopOtherAudio(audio);
+                error.textContent = '';
+                try {
+                    await audio.play();
+                } catch (e) {
+                    if (e.name !== 'AbortError') error.textContent = '音声を再生できません。';
+                    refresh();
                 }
             });
-            
-            audioElement.play();
-            const pageId = audioId.replace('audio-player-', '');
-            updatePlayButton(pageId, true);
-        } else {
-            audioElement.pause();
-            const pageId = audioId.replace('audio-player-', '');
-            updatePlayButton(pageId, false);
-        }
-    };
-    
-    window.updatePlayButton = function(pageId, isPlaying) {
-        const button = document.getElementById('audio-btn-' + pageId);
-        const playIcon = document.getElementById('play-icon-' + pageId);
-        const pauseIcon = document.getElementById('pause-icon-' + pageId);
-        
-        if (!button || !playIcon || !pauseIcon) return;
-        
-        if (isPlaying) {
-            button.classList.add('playing');
-            playIcon.style.display = 'none';
-            pauseIcon.style.display = 'block';
-    } else {
-            button.classList.remove('playing');
-            playIcon.style.display = 'block';
-            pauseIcon.style.display = 'none';
-        }
-    };
-    
-    window.resetAudioButton = function(pageId) {
-        const button = document.getElementById('audio-btn-' + pageId);
-        const playIcon = document.getElementById('play-icon-' + pageId);
-        const pauseIcon = document.getElementById('pause-icon-' + pageId);
-        
-        if (!button || !playIcon || !pauseIcon) return;
-        
-        button.classList.remove('playing');
-        playIcon.style.display = 'block';
-        pauseIcon.style.display = 'none';
-    };
-    
+            audio.addEventListener('play', () => {
+                if (!audio.paused) stopOtherAudio(audio);
+                refresh();
+            });
+            ['pause', 'ended', 'emptied', 'timeupdate', 'durationchange'].forEach(event => audio.addEventListener(event, refresh));
+            seek.addEventListener('input', () => { audio.currentTime = Number(seek.value); });
+
+            // Some mobile browsers only allow hardware volume changes.
+            audio.volume = 0.5;
+            if (audio.volume !== 0.5) volume.parentElement.hidden = true;
+            audio.volume = 1;
+            volume.addEventListener('input', () => { audio.volume = Number(volume.value); });
+        });
+    }
+
+    setupListeningPlayers(document);
+
     // Make functions globally accessible
     window.previousQuestion = function() {
         previousQuestion();

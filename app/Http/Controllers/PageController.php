@@ -17,10 +17,16 @@ class PageController extends Controller
     public function index(Book $book)
     {
         $pages = $book->pages()->with(['questionType', 'subSection'])->orderBy('pageno')->get();
-        $questionTypes = QuestionType::with('subSections')->orderBy('order')->get();
-        $categories = Category::orderBy('name')->get();
+        $questionTypes = QuestionType::with('subSections')
+            ->when($book->category_id, fn ($query, $categoryId) => $query->where('category_id', $categoryId))
+            ->orderBy('order')
+            ->get();
+        $categories = $book->category_id ? collect() : Category::orderBy('name')->get();
+        $questionTypeSubSections = $questionTypes->mapWithKeys(fn ($type) => [
+            $type->id => $type->subSections->map->only(['id', 'name'])->values(),
+        ]);
 
-        return view('pages.index', compact('book', 'pages', 'questionTypes', 'categories'));
+        return view('pages.index', compact('book', 'pages', 'questionTypes', 'categories', 'questionTypeSubSections'));
     }
 
 

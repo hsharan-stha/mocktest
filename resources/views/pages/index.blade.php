@@ -412,7 +412,7 @@
                             </select>
                         </div>
 
-                        <!-- Category Filter -->
+                        @if(!$book->category_id)
                         <div>
                             <label for="question_type_category_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                                 Category Filter (Optional)
@@ -426,7 +426,6 @@
                                     <option
                                         value="{{ $category->id }}"
                                         data-category-name="{{ strtolower($category->name) }}"
-                                        {{ $book->category_id == $category->id ? 'selected' : '' }}
                                     >
                                         {{ $category->name }}
                                     </option>
@@ -434,6 +433,8 @@
                             </select>
                             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">This only filters the question type list and is not saved.</p>
                         </div>
+
+                        @endif
 
                         <!-- Type Field -->
                         <div>
@@ -734,11 +735,7 @@
         const cacheKey = `mocktest_pages_ui_${bookId}`;
         const hasOldInput = {{ old('type_id') || old('sub_section_id') || $errors->any() ? 'true' : 'false' }};
         const oldSubSectionId = @json(old('sub_section_id'));
-        const questionTypeSubSections = @json($questionTypes->mapWithKeys(function ($questionType) {
-            return [$questionType->id => $questionType->subSections->map(function ($subSection) {
-                return ['id' => $subSection->id, 'name' => $subSection->name];
-            })->values()];
-        }));
+        const questionTypeSubSections = @json($questionTypeSubSections);
         const originalTypeOptions = Array.from(typeIdSelect?.options || []).map(option => ({
             value: option.value,
             text: option.text,

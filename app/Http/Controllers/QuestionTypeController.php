@@ -15,15 +15,24 @@ class QuestionTypeController extends Controller
      */
     public function index(Request $request)
     {
+        $categories = Category::orderBy('name')->get();
+        $key = 'question_types.category_id';
+        $categoryId = $request->query->has('category_id')
+            ? $request->query('category_id')
+            : $request->session()->get($key);
+        if (is_scalar($categoryId) && $categories->contains('id', $categoryId)) {
+            $request->session()->put($key, $categoryId);
+        } else {
+            $request->session()->forget($key);
+            $categoryId = null;
+        }
+
         $questionTypes = QuestionType::with('category')
-            ->when($request->filled('category_id'), function ($query) use ($request) {
-                $query->where('category_id', $request->category_id);
-            })
+            ->when($categoryId, fn ($query) => $query->where('category_id', $categoryId))
             ->orderBy('order')
             ->get();
-        $categories = Category::orderBy('name')->get();
 
-        return view('question-types.index', compact('questionTypes', 'categories'));
+        return view('question-types.index', compact('questionTypes', 'categories', 'categoryId'));
     }
 
     /**
