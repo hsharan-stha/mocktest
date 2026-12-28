@@ -1244,28 +1244,28 @@
         <img id="imageDialogImg" alt="問題画像">
     </div>
 
-    <div id="examineeModal" class="examinee-modal" style="display: block;" role="dialog" aria-modal="true" aria-labelledby="examineeModalTitle">
+    <div id="examineeModal" class="examinee-modal" style="display: block;" role="dialog" lang="en" aria-modal="true" aria-labelledby="examineeModalTitle">
         <div class="examinee-modal-content">
-            <div id="examineeModalTitle" class="examinee-modal-header">受験者情報</div>
+            <div id="examineeModalTitle" class="examinee-modal-header">Candidate Information</div>
             <form id="examineeForm">
                 <div class="examinee-form-group">
-                    <label for="examinee_name">氏名 <span style="color: red;">*</span></label>
+                    <label for="examinee_name">Full Name <span style="color: red;">*</span></label>
                     <input type="text" id="examinee_name" name="examinee_name" required>
                 </div>
                 <div class="examinee-form-group">
-                    <label for="examinee_email">メールアドレス <span style="color: red;">*</span></label>
+                    <label for="examinee_email">Email Address <span style="color: red;">*</span></label>
                     <input type="email" id="examinee_email" name="examinee_email" required>
                 </div>
                 <div class="examinee-form-group">
-                    <label for="examinee_phone">電話番号</label>
+                    <label for="examinee_phone">Phone Number</label>
                     <input type="text" id="examinee_phone" name="examinee_phone">
                 </div>
                 <div class="examinee-form-group">
-                    <label for="examinee_notes">備考</label>
-                    <textarea id="examinee_notes" name="examinee_notes" placeholder="その他の情報があれば入力してください"></textarea>
+                    <label for="examinee_notes">Notes</label>
+                    <textarea id="examinee_notes" name="examinee_notes" placeholder="Enter any additional information here"></textarea>
                 </div>
                 <div class="examinee-modal-actions">
-                    <button type="submit" class="btn-start-exam" id="btnStartExam">試験を開始</button>
+                    <button type="submit" class="btn-start-exam" id="btnStartExam">Start Exam</button>
                 </div>
             </form>
         </div>
@@ -2359,7 +2359,7 @@ document.addEventListener("DOMContentLoaded", function () {
             startExam();
         } catch (error) {
             console.error('Error starting exam:', error);
-            alert(error.message || '試験を開始できませんでした。もう一度お試しください。');
+            alert(error.message || 'Failed to start exam. Please try again.');
             startButton.disabled = false;
         }
     });
