@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\ExamAttempt;
-use App\Models\ExamAnswer;
 use Illuminate\Http\Request;
 
 class ExamAttemptController extends Controller
@@ -35,6 +34,16 @@ class ExamAttemptController extends Controller
         $examAttempts = $query->paginate(20);
 
         return view('exam-attempts.index', compact('examAttempts'));
+    }
+
+    public function destroy(Request $request, ExamAttempt $examAttempt)
+    {
+        abort_unless((int) $request->user()->role_id === 1, 403);
+
+        // The exam_answers foreign key cascades this deletion.
+        $examAttempt->delete();
+
+        return back()->with('success', "Exam attempt #{$examAttempt->id} and all its answers were deleted.");
     }
 
     public function show(ExamAttempt $examAttempt)
