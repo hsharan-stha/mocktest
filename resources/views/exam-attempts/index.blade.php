@@ -11,8 +11,11 @@
         .attempt-action:hover { background:#e0e7ff }
         .attempt-action:focus-visible { outline:3px solid #818cf8; outline-offset:2px }
         .attempt-action svg { width:17px; height:17px }
-        .attempt-danger { background:#fff1f2; border-color:#fecdd3; color:#be123c }
-        .attempt-danger:hover, #attempt-confirm .attempt-danger { background:#be123c; color:white; border-color:#be123c }
+        .attempt-view { background:#1d4ed8; border-color:#1d4ed8; color:white; padding:9px 17px; font-weight:700; box-shadow:0 2px 4px #1d4ed833 }
+        .attempt-view:hover { background:#1e40af; border-color:#1e40af }
+        .attempt-danger { background:transparent; border-color:transparent; color:inherit; padding:8px; font-weight:500; opacity:.75 }
+        .attempt-danger:hover, .attempt-danger:focus-visible { background:#fff1f2; color:#be123c; opacity:1 }
+        #attempt-confirm .attempt-danger { background:#be123c; color:white; border-color:#be123c; opacity:1 }
         #attempt-confirm { margin:auto; width:min(420px,92vw); padding:24px; border:0; border-radius:16px; color:#172033; background:white; box-shadow:0 20px 60px #0003 }
         #attempt-confirm::backdrop { background:rgba(15,23,42,.58) }
         #attempt-confirm h3 { font-weight:700; font-size:19px }
@@ -116,7 +119,7 @@
                                 <td class="px-4 py-3">{{ $attempt->completed_at ? $attempt->completed_at->format('Y-m-d H:i') : 'In Progress' }}</td>
                                 <td class="px-4 py-3 text-center">
                                     <div class="attempt-actions">
-                                    <a href="{{ route('exam-attempts.show', $attempt) }}" class="attempt-action" aria-label="View attempt #{{ $attempt->id }}">
+                                    <a href="{{ route('exam-attempts.show', $attempt) }}" class="attempt-action attempt-view" aria-label="View attempt #{{ $attempt->id }}">
                                         <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />

@@ -52,6 +52,12 @@
                     .purchase-row {flex-wrap:wrap; gap:12px; padding:10px 0}
                     .purchase-row > .w-1\/4 {width:auto; overflow-wrap:anywhere}
                     .purchase-row .purchase-actions {flex-wrap:wrap; gap:8px}
+                    .purchase-save {display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:10px 18px; border-radius:8px; background:#1d4ed8; color:white; font-size:14px; font-weight:700; box-shadow:0 2px 4px #1d4ed833}
+                    .purchase-save:hover:enabled {background:#1e40af}
+                    .purchase-save:disabled {opacity:.55; cursor:not-allowed; box-shadow:none}
+                    .purchase-actions .purchase-delete {background:transparent; border-color:transparent; color:inherit; opacity:.75; font-weight:500; padding:8px}
+                    .purchase-actions .purchase-delete:hover:enabled {background:#fff1f2; color:#be123c; opacity:1}
+                    .purchase-actions button:focus-visible {outline:3px solid #60a5fa; outline-offset:2px}
                     .purchase-delete, .purchase-cancel {display:inline-flex; align-items:center; gap:6px; border-radius:8px; padding:8px 12px; font-size:14px; font-weight:600; border:1px solid #fecdd3; background:#fff1f2; color:#be123c}
                     .purchase-delete:disabled {opacity:.5; cursor:not-allowed}
                     .purchase-delete:hover:enabled, .purchase-dialog .purchase-delete {background:#be123c; color:white; border-color:#be123c}
@@ -165,9 +171,7 @@
                                         </span>
                                     </div>
 
-                                    {{-- Save Button (visible only if changed) --}}
-                                    <form action="{{ route('purchase.update') }}" method="POST"
-                                        x-show="original !== current" class="mt-2">
+                                    <form action="{{ route('purchase.update') }}" method="POST">
                                         @csrf
                                         @method('PUT')
                                         <input type="hidden" name="is_paid" :value="current ? 1 : 0">
@@ -178,8 +182,11 @@
                                                 value="{{ $value }}">
                                         @endforeach
 
-                                        <button type="submit"
-                                            class="px-3 py-1 bg-green-600  rounded hover:bg-green-700 text-sm">
+                                        <button type="submit" class="purchase-save" disabled :disabled="original === current"
+                                                aria-label="Save payment status for purchase {{ $purchase->purchase_date }}">
+                                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="m5 12 4 4L19 6"/>
+                                            </svg>
                                             Save
                                         </button>
                                     </form>
