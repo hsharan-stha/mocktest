@@ -1370,7 +1370,7 @@
                             
                             @foreach ($subSectionPages as $page)
                                 @php
-                                    $questionNumber = $typeQuestionNumber++;
+                                    $questionNumber = $page->listening_number ?? $typeQuestionNumber++;
                                 @endphp
                                 <div class="question-item"
                                      data-id="{{ $page->id }}"
@@ -1462,7 +1462,7 @@
                         {{-- Display questions individually (one per page) --}}
                         @foreach ($subSectionPages as $page)
                             @php
-                                $questionNumber = $typeQuestionNumber++;
+                                $questionNumber = $page->listening_number ?? $typeQuestionNumber++;
                             @endphp
                             <div class="question-container quiz-question hidden"
                                  data-id="{{ $page->id }}"

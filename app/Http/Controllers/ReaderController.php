@@ -274,6 +274,43 @@ public function index(Request $request, $book_id)
             return $limit > 0 ? $pages->take($limit)->values() : $pages;
         }
 
+        // Each batch belongs to one mondai. Only variants of the same
+        // written number can compete for that position.
+        $slots = [];
+        $unnumbered = [];
+        foreach ($pages as $page) {
+            $text = html_entity_decode(strip_tags((string) $page->question), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $text = mb_convert_kana($text, 'n', 'UTF-8');
+            if (preg_match('/^[\s\p{Z}\p{Cf}]*([0-9]+)[\s\p{Z}\p{Cf}]*(?:ばん|番)/u', $text, $match)
+                && (int) $match[1] > 0) {
+                $slots[(int) $match[1]][] = $page;
+            } else {
+                $unnumbered[] = $page;
+            }
+        }
+
+        if ($slots) {
+            $next = 1;
+            foreach ($unnumbered as $page) {
+                while (isset($slots[$next])) {
+                    $next++;
+                }
+                $slots[$next++] = [$page];
+            }
+
+            ksort($slots, SORT_NUMERIC);
+            $selected = [];
+            foreach ($slots as $number => $variants) {
+                if ($limit > 0 && $number > $limit) {
+                    break;
+                }
+                $page = clone $variants[array_rand($variants)];
+                $page->listening_number = $number;
+                $selected[] = $page;
+            }
+            return collect($selected);
+        }
+
         if ($limit <= 0 || $pages->isEmpty()) {
             return $pages;
         }
