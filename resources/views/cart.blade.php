@@ -48,9 +48,11 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" />
                                             </svg>
                                         </button>
-                                        <span id="quantity-{{ $detail->book_id }}" class="text-primary-700 text-sm w-8 text-center font-semibold w-full"   contenteditable="true"
-  inputmode="numeric"
-  onbeforeinput="if (event.data && !/^[0-9]$/.test(event.data)) event.preventDefault()">{{ $detail->quantity }}</span>
+                                        <input id="quantity-{{ $detail->book_id }}" type="text" inputmode="numeric"
+                                               value="{{ $detail->quantity }}" autocomplete="off"
+                                               aria-label="{{ __('cart.quantity') }} ? {{ $detail->book->name }}"
+                                               class="text-primary-700 text-sm text-center font-semibold border border-slate-300 rounded-lg"
+                                               style="width: 5rem; padding: 6px 4px">
                                         
                                         <button onclick="increaseQuantity({{ $detail->book_id }})" 
                                                 class="p-1.5 border border-slate-300 rounded-lg hover:bg-primary-50 hover:border-primary-300 transition-colors"
@@ -129,8 +131,8 @@
             payload = [];
             document.querySelectorAll('[id^="quantity-"]').forEach(quantityEl => {
                 const bookId = parseInt(quantityEl.id.replace('quantity-', ''));
-                const quantity = parseInt(quantityEl.innerText);
-                if (bookPrices[bookId] && quantity > 0) {
+                const quantity = Number(quantityEl.dataset.quantity ?? quantityEl.defaultValue);
+                if (Number.isFinite(bookPrices[bookId]) && Number.isSafeInteger(quantity) && quantity > 0) {
                     payload.push({
                         book_id: bookId,
                         quantity: quantity,
@@ -151,115 +153,89 @@
             }
         }
         
-        // Helper functions to get current quantity and update
-        function getCurrentQuantity(bookId) {
-            const quantityEl = document.getElementById(`quantity-${bookId}`);
-            return quantityEl ? parseInt(quantityEl.innerText) || 1 : 1;
-        }
-        
-        function increaseQuantity(bookId) {
-            const currentQty = getCurrentQuantity(bookId);
-            updateCartQuantity(bookId, currentQty + 1);
-        }
-        
-        function decreaseQuantity(bookId) {
-            const currentQty = getCurrentQuantity(bookId);
-            updateCartQuantity(bookId, currentQty - 1);
-        }
-        
-        // Function to update cart quantity
-        function updateCartQuantity(bookId, newQuantity) {
-            if (newQuantity < 1) {
-                if (confirm('Remove this item from cart?')) {
-                    removeCartItem(bookId);
-                }
-                return;
+        const cartEditors = new Map();
+        document.querySelectorAll('input[id^="quantity-"]').forEach(input => {
+            const id = Number(input.id.slice('quantity-'.length));
+            const minus = document.getElementById('decrease-btn-' + id);
+            const remove = document.getElementById('remove-btn-' + id);
+            let saved = Number(input.value);
+            let quantity = saved;
+            let timer, pending;
+
+            function preview(value) {
+                quantity = value;
+                input.dataset.quantity = value;
+                minus.disabled = value <= 1;
+                document.getElementById('item-total-' + id).textContent =
+                    'Rs.' + (bookPrices[id] * value).toLocaleString('en-US');
+                updateTotal();
             }
-            
-            // Disable buttons during update
-            const decreaseBtn = document.getElementById(`decrease-btn-${bookId}`);
-            const increaseBtn = document.getElementById(`increase-btn-${bookId}`);
-            const removeBtn = document.getElementById(`remove-btn-${bookId}`);
-            
-            if (decreaseBtn) decreaseBtn.disabled = true;
-            if (increaseBtn) increaseBtn.disabled = true;
-            if (removeBtn) removeBtn.disabled = true;
-            
-            fetch("{{ route('cart.update-quantity') }}", {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                },
-                body: JSON.stringify({
-                    book_id: bookId,
-                    quantity: newQuantity
-                })
-            })
-            .then(async response => {
-                const data = await response.json();
-                if (!response.ok) {
-                    throw new Error(data.message || 'Failed to update quantity.');
-                }
-                return data;
-            })
-            .then(data => {
-                if (data.success) {
-                    // Update quantity display
-                    const quantityEl = document.getElementById(`quantity-${bookId}`);
-                    if (quantityEl) {
-                        quantityEl.innerText = newQuantity;
+
+            function save() {
+                clearTimeout(timer);
+                if (pending) return pending;
+                if (quantity === saved) return true;
+                remove.disabled = true;
+                pending = (async () => {
+                    try {
+                        while (saved !== quantity) {
+                            const next = quantity;
+                            const response = await fetch("{{ route('cart.update-quantity') }}", {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json',
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                                },
+                                body: JSON.stringify({ book_id: id, quantity: next })
+                            });
+                            const data = await response.json();
+                            if (!response.ok || !data.success) throw new Error(data.message || 'Could not save quantity.');
+                            saved = next;
+                        }
+                        return true;
+                    } catch (error) {
+                        input.value = saved;
+                        preview(saved);
+                        if (typeof showToast === 'function') showToast(error.message);
+                        else alert(error.message);
+                        return false;
+                    } finally {
+                        pending = null;
+                        remove.disabled = false;
                     }
-                    
-                    // Update item total
-                    const itemTotalEl = document.getElementById(`item-total-${bookId}`);
-                    if (itemTotalEl && bookPrices[bookId]) {
-                        const itemTotal = bookPrices[bookId] * newQuantity;
-                        itemTotalEl.innerText = `Rs.${itemTotal.toLocaleString('en-US')}`;
-                    }
-                    
-                    // Update decrease button state
-                    if (decreaseBtn) {
-                        decreaseBtn.disabled = newQuantity <= 1;
-                    }
-                    
-                    // Update cart count
-                    if (data.cartCount !== undefined && typeof cartCountdisplay === 'function') {
-                        cartCountdisplay(data.cartCount);
-                    }
-                    
-                    // Update total
-                    updateTotal();
-                    
-                    // Show success message
-                    if (typeof showToast === 'function') {
-                        showToast('Quantity updated successfully');
-                    }
-                } else {
-                    if (typeof showToast === 'function') {
-                        showToast(data.message || 'Failed to update quantity');
-                    }
-                }
-                
-                // Re-enable buttons
-                if (decreaseBtn) decreaseBtn.disabled = false;
-                if (increaseBtn) increaseBtn.disabled = false;
-                if (removeBtn) removeBtn.disabled = false;
-            })
-            .catch(error => {
-                console.error('Error updating quantity:', error);
-                if (typeof showToast === 'function') {
-                    showToast(error.message || 'Error updating quantity. Please try again.');
-                }
-                
-                // Re-enable buttons
-                if (decreaseBtn) decreaseBtn.disabled = false;
-                if (increaseBtn) increaseBtn.disabled = false;
-                if (removeBtn) removeBtn.disabled = false;
+                })();
+                return pending;
+            }
+
+            input.addEventListener('input', () => {
+                const value = Number(input.value);
+                if (!/^[0-9]+$/.test(input.value) || !Number.isSafeInteger(value) || value < 1) return;
+                preview(value);
+                clearTimeout(timer);
+                timer = setTimeout(save, 400);
             });
-        }
-        
+            input.addEventListener('blur', () => {
+                input.value = quantity;
+                preview(quantity);
+                save();
+            });
+            input.addEventListener('keydown', event => {
+                if (event.key === 'Enter') input.blur();
+            });
+            cartEditors.set(id, {
+                input, save,
+                step(delta) {
+                    input.value = Math.max(1, quantity + delta);
+                    preview(Number(input.value));
+                    save();
+                }
+            });
+        });
+
+        function increaseQuantity(id) { cartEditors.get(id).step(1); }
+        function decreaseQuantity(id) { cartEditors.get(id).step(-1); }
+
         // Function to remove cart item
         function removeCartItem(bookId) {
             if (!confirm('Are you sure you want to remove this item from your cart?')) {
@@ -348,7 +324,15 @@
             });
         }
 
-        function confirmProceedToCheckout() {
+        async function confirmProceedToCheckout() {
+            const editors = [...cartEditors.values()].filter(editor => editor.input.isConnected);
+            const checkout = document.getElementById('proceedToCheckout');
+            checkout.disabled = true;
+            const results = await Promise.all(editors.map(editor => editor.save()));
+            if (results.includes(false)) {
+                checkout.disabled = false;
+                return;
+            }
             // Update payload before checkout to ensure latest quantities
             updatePayload();
             
