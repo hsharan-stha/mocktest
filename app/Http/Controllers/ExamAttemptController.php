@@ -36,9 +36,23 @@ class ExamAttemptController extends Controller
         return view('exam-attempts.index', compact('examAttempts'));
     }
 
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:20'],
+            'ids.*' => ['required', 'integer', 'distinct', 'min:1'],
+            'confirmed' => ['required', 'accepted'],
+        ]);
+
+        $deleted = ExamAttempt::whereKey($validated['ids'])->delete();
+
+        return back()->with('success', "Deleted {$deleted} exam attempt(s) and all associated answers.");
+    }
+
     public function destroy(Request $request, ExamAttempt $examAttempt)
     {
         abort_unless((int) $request->user()->role_id === 1, 403);
+        $request->validate(['confirmed' => ['required', 'accepted']]);
 
         // The exam_answers foreign key cascades this deletion.
         $examAttempt->delete();

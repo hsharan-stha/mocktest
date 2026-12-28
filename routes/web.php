@@ -86,6 +86,8 @@ Route::middleware(['auth', 'verified', 'role:1,2'])->group(function () {
 });
 
 Route::middleware(['auth', 'verified', 'role:1'])->group(function () {
+    Route::delete('/exam-attempts', [\App\Http\Controllers\ExamAttemptController::class, 'bulkDestroy'])
+        ->name('exam-attempts.bulk-destroy');
     Route::resource('categories', CategoryController::class);
     Route::resource('companies', CompanyController::class);
     Route::resource('users', UserController::class);
