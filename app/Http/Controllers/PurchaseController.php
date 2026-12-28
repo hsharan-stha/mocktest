@@ -48,11 +48,9 @@ class PurchaseController extends Controller
             });
             $today = now()->format('Ymd');
 
-            // Count purchases made today
-            $todayPurchaseCount = Purchase::whereDate('created_at', now()->toDateString())->count();
-
-            // Generate sequence number with padding (e.g., 00001)
-            $sequence = str_pad($todayPurchaseCount + 1, 5, '0', STR_PAD_LEFT);
+            // Deleting an earlier order leaves gaps in the daily sequence.
+            $lastNumber = Purchase::where('purchase_date', 'like', $today.'_____')->max('purchase_date');
+            $sequence = str_pad((int) substr($lastNumber ?? '', -5) + 1, 5, '0', STR_PAD_LEFT);
 
             // Final purchase_id
             $purchaseId = $today . $sequence;
@@ -145,6 +143,23 @@ class PurchaseController extends Controller
         $purchases = $query->paginate(perPage: 10)->withQueryString();
 
         return view('purchases.index', compact('purchases'));
+    }
+
+    public function destroy(Request $request)
+    {
+        $validated = $request->validate([
+            'confirmed' => ['required', 'accepted'],
+            'ids' => ['required', 'array', 'min:1', 'max:10'],
+            'ids.*' => ['required', 'integer', 'distinct', 'min:1'],
+        ]);
+
+        // The purchase_details.purchase_id foreign key cascades this delete.
+        $count = Purchase::whereKey($validated['ids'])->delete();
+
+        return back()->with('success', trans_choice(
+            '{0} No purchases were deleted.|{1} Deleted one purchase and its details.|[2,*] Deleted :count purchases and their details.',
+            $count
+        ));
     }
 
     public function update(Request $request, Purchase $purchase)

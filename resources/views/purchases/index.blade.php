@@ -47,6 +47,57 @@
                     </div>
                 </form>
 
+                @php($canDelete = (int) auth()->user()->role_id === 1)
+                <style>
+                    .purchase-row {flex-wrap:wrap; gap:12px; padding:10px 0}
+                    .purchase-row > .w-1\/4 {width:auto; overflow-wrap:anywhere}
+                    .purchase-row .purchase-actions {flex-wrap:wrap; gap:8px}
+                    .purchase-delete, .purchase-cancel {display:inline-flex; align-items:center; gap:6px; border-radius:8px; padding:8px 12px; font-size:14px; font-weight:600; border:1px solid #fecdd3; background:#fff1f2; color:#be123c}
+                    .purchase-delete:disabled {opacity:.5; cursor:not-allowed}
+                    .purchase-delete:hover:enabled, .purchase-dialog .purchase-delete {background:#be123c; color:white; border-color:#be123c}
+                    .purchase-cancel {background:#f8fafc; color:#334155; border-color:#cbd5e1}
+                    .purchase-dialog {margin:auto; width:min(440px,92vw); border-radius:16px; padding:24px; background:white; color:#172033}
+                    .purchase-dialog::backdrop {background:rgba(15,23,42,.58)}
+                </style>
+                <div x-data="{
+                    pageIds: @js($purchases->pluck('id')->map(fn ($id) => (string) $id)->values()),
+                    selected: [], pending: [], title: '',
+                    askDelete(ids, title) {
+                        this.pending = [...ids];
+                        this.title = title;
+                        this.$nextTick(() => this.$refs.confirmDelete.showModal());
+                    }
+                }">
+                @if ($canDelete && $purchases->isNotEmpty())
+                    <div class="flex items-center justify-between mb-4 text-gray-900 dark:text-gray-100">
+                        <label>
+                            <input type="checkbox" :checked="selected.length === pageIds.length"
+                                   x-effect="$el.indeterminate = selected.length > 0 && selected.length < pageIds.length"
+                                   @change="selected = $event.target.checked ? [...pageIds] : []">
+                            Select all on this page
+                        </label>
+                        <button type="button" class="purchase-delete" :disabled="!selected.length"
+                                @click="askDelete(selected, 'Delete selected purchases (' + selected.length + ')?')">
+                            Delete selected (<span x-text="selected.length"></span>)
+                        </button>
+                    </div>
+                    @if ($errors->any())
+                        <p class="text-red-600">{{ $errors->first() }}</p>
+                    @endif
+                    <dialog class="purchase-dialog" x-ref="confirmDelete" aria-labelledby="purchase-title" aria-describedby="purchase-warning">
+                        <h3 class="text-lg font-bold" id="purchase-title" x-text="title"></h3>
+                        <p class="my-4" id="purchase-warning">This permanently deletes the selected purchase records, all their details, and any remaining book access they provide. You cannot undo this.</p>
+                        <form method="POST" action="{{ route('purchase.destroy') }}" class="flex justify-end gap-2">
+                            @csrf
+                            @method('DELETE')
+                            <template x-for="id in pending" :key="id">
+                                <input type="hidden" name="ids[]" :value="id">
+                            </template>
+                            <button type="button" class="purchase-cancel" autofocus @click="$refs.confirmDelete.close()">Cancel</button>
+                            <button type="submit" class="purchase-delete" name="confirmed" value="1">Delete permanently</button>
+                        </form>
+                    </dialog>
+                @endif
                 <ul class="space-y-3">
                     @forelse($purchases as $purchase)
                         <li x-data="{
@@ -55,8 +106,12 @@
                             expanded: false
                         }" class="border-b pb-2">
                             {{-- Main row --}}
-                            <div class="flex justify-between items-center">
+                            <div class="purchase-row flex justify-between items-center">
                                 <div class="w-1/4 text-left">
+                                    @if ($canDelete)
+                                        <input type="checkbox" x-model="selected" value="{{ $purchase->id }}"
+                                               aria-label="Select purchase {{ $purchase->purchase_date }}">
+                                    @endif
                                     <span
                                         class="text-gray-900 dark:text-gray-100">{{ $purchase->purchase_date }}</span>
                                 </div>
@@ -83,7 +138,7 @@
 
                                 {{-- Toggle + Save --}}
                                 <div
-                                    class="text-gray-900 dark:text-gray-100 w-1/4 flex items-center justify-end space-x-2">
+                                    class="purchase-actions text-gray-900 dark:text-gray-100 flex items-center justify-end">
                                     {{-- Expand/collapse button --}}
                                     <button @click="expanded = !expanded" class="text-sm ">
                                         <span x-text="expanded ? '▲ Hide' : '▼ Show'"></span>
@@ -128,6 +183,15 @@
                                             Save
                                         </button>
                                     </form>
+                                    @if ($canDelete)
+                                        <button type="button" class="purchase-delete" data-number="{{ $purchase->purchase_date }}"
+                                                @click="askDelete(['{{ $purchase->id }}'], 'Delete purchase #' + $el.dataset.number + '?')">
+                                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                                <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>
+                                            </svg>
+                                            Delete
+                                        </button>
+                                    @endif
 
                                 </div>
                             </div>
@@ -181,6 +245,7 @@
                         <li class="text-gray-500">No any purchase</li>
                     @endforelse
                 </ul>
+                </div>
                 <div class="mt-6 flex justify-center rounded px-4 py-2">
                     {{ $purchases->onEachSide(1)->links('vendor.pagination.tailwind') }}
                 </div>
