@@ -79,8 +79,7 @@ public function index(Request $request, $book_id)
                     $shuffledPages = $this->shufflePageOptions(
                         $subSectionPages->all(),
                         $type,
-                        $questionIndex,
-                        !$this->isListeningType($type)
+                        $questionIndex
                     );
                     $allShuffledPages[] = [
                         'sub_section' => $subSection,
@@ -110,7 +109,7 @@ public function index(Request $request, $book_id)
                         $attemptIndex,
                         true
                     );
-                    $preparedPages = $this->shufflePageOptions($selectedPages->all(), $type, $questionIndex, false);
+                    $preparedPages = $this->shufflePageOptions($selectedPages->all(), $type, $questionIndex);
                     $allShuffledPages[] = [
                         'sub_section' => null,
                         'pages' => $preparedPages,
@@ -150,8 +149,7 @@ public function index(Request $request, $book_id)
                 $shuffledPages = $this->shufflePageOptions(
                     $typePages->all(),
                     $type,
-                    $questionIndex,
-                    !$this->isListeningType($type)
+                    $questionIndex
                 );
                 $allShuffledPages[] = [
                     'sub_section' => null,
@@ -320,29 +318,18 @@ public function index(Request $request, $book_id)
         return $pages->slice($offset, $limit)->values();
     }
 
-    private function shufflePageOptions($pages, $type, &$questionIndex, $shuffleOptions = true)
+    private function shufflePageOptions($pages, $type, &$questionIndex)
     {
-        return collect($pages)->map(function ($page) use (&$questionIndex, $type, $shuffleOptions) {
-            // Get all non-empty options
+        return collect($pages)->map(function ($page) use (&$questionIndex, $type) {
             $options = [];
-            
-            if (!empty($page->option1)) {
-                $options[] = ['text' => $page->option1, 'original' => 1];
+            for ($number = 1; $number <= 4; $number++) {
+                $text = trim($page->{'option'.$number} ?? '');
+                if ($text !== '') {
+                    $options[] = ['text' => $text, 'original' => $number];
+                }
             }
-            if (!empty($page->option2)) {
-                $options[] = ['text' => $page->option2, 'original' => 2];
-            }
-            if (!empty($page->option3)) {
-                $options[] = ['text' => $page->option3, 'original' => 3];
-            }
-            if (!empty($page->option4)) {
-                $options[] = ['text' => $page->option4, 'original' => 4];
-            }
-            
-            // Shuffle options except for listening questions
-            if ($shuffleOptions) {
-                shuffle($options);
-            }
+
+            shuffle($options);
             
             // Find the new position of the correct answer
             $newCorrectAnswer = null;
