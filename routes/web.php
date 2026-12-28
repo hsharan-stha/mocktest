@@ -43,7 +43,7 @@ Route::middleware(['auth', 'verified', 'role:3'])->group(function () {
     Route::post('/cart/delete-cart', [CartController::class, 'deleteCartItem'])->name('cart.delete-cart');
 
     Route::resource('/library', LibraryController::class);
-    Route::resource('/purchases', PurchaseController::class);
+    Route::resource('/purchases', PurchaseController::class)->except('destroy');
     Route::get('/reader/{book_id}/reading', [ReaderController::class, "index"])->name('reader.read');
     Route::post('/reader/session/save', [ReaderController::class, 'saveSession']);
     Route::post('/exam/start', [ReaderController::class, 'startExam'])->name('exam.start');

@@ -13,7 +13,6 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
-        <script src="//unpkg.com/alpinejs" defer></script>
     </head>
     <body class="font-sans antialiased">
         <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
@@ -38,8 +37,9 @@
     document.addEventListener("DOMContentLoaded", function() {
         document.querySelectorAll("form").forEach(function(form) {
             form.addEventListener("submit", function(e) {
-                const submitBtn = form.querySelector("button[type='submit']");
-                if (submitBtn) {
+                // Disabled submitters lose their name/value during form submission.
+                const submitBtn = e.submitter;
+                if (!e.defaultPrevented && submitBtn instanceof HTMLButtonElement && !submitBtn.name) {
                     submitBtn.disabled = true;
                     submitBtn.innerHTML = ' <span class="ml-2">Loading...</span>';
                 }
