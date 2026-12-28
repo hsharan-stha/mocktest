@@ -277,13 +277,18 @@
             min-height: 0;
         }
         
+        .question-prompt {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
         .question-number {
+            flex: none;
             font-size: 36px;
             font-weight: bold;
             color: #0066cc;
-            margin-bottom: 10px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid #e0e0e0;
         }
 
         .question-section-header {
@@ -293,10 +298,11 @@
         }
         
         .question-text {
+            flex: 1;
+            min-width: 0;
             font-size: 36px;
             line-height: 1.6;
             color: #333;
-            margin-bottom: 12px;
             word-wrap: break-word;
             overflow-wrap: break-word;
         }
@@ -418,6 +424,16 @@
             gap: 10px;
         }
         
+        .options-container.two-columns .option-item {
+            flex-basis: calc(50% - 5px);
+        }
+
+        .options-container.measuring .option-item {
+            flex: none;
+            width: max-content;
+            max-width: none;
+        }
+
         .option-item {
             display: flex;
             align-items: flex-start;
@@ -427,7 +443,7 @@
             border: 2px solid #e0e0e0;
             border-radius: 5px;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
             flex: 1 1 calc(25% - 10px);
             min-width: min(100%, 180px);
             max-width: 100%;
@@ -442,7 +458,7 @@
         .option-item.selected {
             background-color: #e3f2fd;
             border-color: #0066cc;
-            border-width: 3px;
+            box-shadow: inset 0 0 0 1px #0066cc;
         }
         
         .option-label {
@@ -1361,8 +1377,10 @@
                                      data-correct="{{ $page->shuffled_correct_answer ?? $page->correct_answer }}"
                                      data-index="{{ $globalIndex }}"
                                      data-question-number="{{ $questionNumber }}">
-                                    <div class="question-number">{{ $questionNumber }}).</div>
-                                    <div class="question-text">{!! $page->question !!}</div>
+                                    <div class="question-prompt">
+                                        <div class="question-number">{{ $questionNumber }})</div>
+                                        <div class="question-text">{!! $page->question !!}</div>
+                                    </div>
                                     
                                     <!-- Question Media (Image and Audio) -->
                                     @if($page->page_image || $page->page_html)
@@ -1461,8 +1479,10 @@
                                         <div class="question-section-header">{{ $toJapaneseLabel($subSection->name) }}</div>
                                     @endif
                                 @endif
-                                <div class="question-number">{{ $questionNumber }}).</div>
-                                <div class="question-text">{!! $page->question !!}</div>
+                                <div class="question-prompt">
+                                    <div class="question-number">{{ $questionNumber }})</div>
+                                    <div class="question-text">{!! $page->question !!}</div>
+                                </div>
                                 
                                 <!-- Question Media (Image and Audio) -->
                                 @if($page->page_image || $page->page_html)
@@ -1593,6 +1613,37 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+    const optionGroups = document.querySelectorAll('.options-container');
+    const groupWidths = new WeakMap();
+
+    function layoutOptions(group) {
+        const width = group.clientWidth;
+        groupWidths.set(group, width);
+        if (!width || group.children.length !== 4) return;
+
+        // Measure unwrapped answers with their actual fonts, labels and padding.
+        group.classList.add('measuring');
+        const gap = parseFloat(getComputedStyle(group).columnGap);
+        const available = (width - 3 * gap) / 4;
+        const needsTwoRows = Array.from(group.children).some(
+            item => item.getBoundingClientRect().width > available
+        );
+        group.classList.remove('measuring');
+        group.classList.toggle('two-columns', needsTwoRows);
+    }
+
+    const optionObserver = new ResizeObserver(entries => {
+        for (const { target } of entries) {
+            if (groupWidths.get(target) !== target.clientWidth) layoutOptions(target);
+        }
+    });
+    optionGroups.forEach(group => {
+        optionObserver.observe(group);
+        group.addEventListener('load', () => layoutOptions(group), true);
+    });
+    window.addEventListener('resize', () => optionGroups.forEach(layoutOptions));
+    document.fonts.ready.then(() => optionGroups.forEach(layoutOptions));
+
     const questions = document.querySelectorAll(".quiz-question");
     const timerEl = document.getElementById("timer");
     const resultEl = document.getElementById("result");
