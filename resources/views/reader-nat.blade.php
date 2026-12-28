@@ -31,164 +31,6 @@
             height: 100dvh;
             overflow: hidden;
         }
-        
-        /* Sidebar */
-        .exam-sidebar {
-            width: 180px;
-            background-color: #fff;
-            border-right: 2px solid #e0e0e0;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            box-shadow: 2px 0 4px rgba(0,0,0,0.1);
-            flex-shrink: 0;
-            transition: width 0.2s ease;
-        }
-
-        .exam-sidebar.collapsed {
-            width: 96px;
-        }
-        
-        .sidebar-header {
-            padding: 10px 12px;
-            border-bottom: 2px solid #0066cc;
-            background: linear-gradient(135deg, #0066cc 0%, #0088ff 100%);
-            color: white;
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .sidebar-header-text {
-            min-width: 0;
-        }
-
-        .sidebar-toggle {
-            flex-shrink: 0;
-            width: 28px;
-            height: 28px;
-            border: 1px solid rgba(255,255,255,0.7);
-            border-radius: 4px;
-            background: rgba(255,255,255,0.15);
-            color: #fff;
-            cursor: pointer;
-            font-size: 16px;
-            line-height: 1;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .exam-sidebar.collapsed .sidebar-header {
-            padding: 10px 8px;
-            justify-content: center;
-        }
-
-        .exam-sidebar.collapsed .sidebar-header-text {
-            display: none;
-        }
-
-        .exam-sidebar.collapsed .question-type-tabs {
-            display: block;
-            overflow-y: auto;
-            padding: 6px 4px;
-        }
-
-        .exam-sidebar.collapsed .type-tab {
-            padding: 8px 4px;
-            text-align: center;
-            font-size: 11px;
-            line-height: 1.3;
-        }
-
-        .exam-sidebar.collapsed .type-tab > div {
-            white-space: normal;
-            overflow-wrap: break-word;
-            word-break: keep-all;
-        }
-
-        .exam-sidebar.collapsed .type-tab > div span,
-        .exam-sidebar.collapsed .type-tab-timer {
-            display: none;
-        }
-
-        .exam-sidebar.collapsed .type-tab-count {
-            float: none;
-            display: inline-block;
-            margin-top: 4px;
-        }
-        
-        .sidebar-title {
-            font-size: 14px;
-            font-weight: bold;
-            margin-bottom: 2px;
-        }
-        
-        .sidebar-timer {
-            font-size: 12px;
-            opacity: 0.9;
-        }
-        
-        .question-type-tabs {
-            flex: 1;
-            padding: 6px 0;
-            overflow: hidden;
-        }
-        
-        .type-tab {
-            display: block;
-            width: 100%;
-            padding: 8px 10px;
-            text-align: left;
-            background: none;
-            border: none;
-            border-left: 4px solid transparent;
-            cursor: default;
-            transition: all 0.2s ease;
-            color: #333;
-            font-size: 13px;
-            font-weight: 500;
-        }
-        
-        .type-tab:hover {
-            background-color: transparent;
-            border-left-color: transparent;
-        }
-        
-        .type-tab.active {
-            background-color: #e3f2fd;
-            border-left-color: #0066cc;
-            color: #0066cc;
-            font-weight: bold;
-        }
-        
-        .type-tab-count {
-            float: right;
-            background-color: #0066cc;
-            color: white;
-            padding: 1px 6px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: normal;
-        }
-        
-        .type-tab-timer {
-            display: block;
-            font-size: 11px;
-            color: #666;
-            margin-top: 4px;
-            font-weight: normal;
-        }
-        
-        .type-tab.active .type-tab-timer {
-            color: #0066cc;
-        }
-        
-        .type-tab.active .type-tab-count {
-            background-color: #0052a3;
-        }
-        
         /* Main Content Area */
         .exam-main {
             flex: 1;
@@ -833,14 +675,6 @@
         
         /* Tablet */
         @media (max-width: 1024px) {
-            .exam-sidebar {
-                width: 150px;
-            }
-
-            .exam-sidebar.collapsed {
-                width: 88px;
-            }
-
             .exam-title {
                 font-size: 22px;
             }
@@ -890,101 +724,6 @@
                 flex-direction: column;
             }
             
-            .exam-sidebar,
-            .exam-sidebar.collapsed {
-                width: 100%;
-                max-height: none;
-                overflow: visible;
-                border-right: none;
-                border-bottom: 2px solid #e0e0e0;
-            }
-
-            .exam-sidebar.collapsed .sidebar-header-text {
-                display: block;
-            }
-
-            .exam-sidebar.collapsed .question-type-tabs {
-                display: flex;
-            }
-
-            .exam-sidebar.collapsed .type-tab {
-                text-align: left;
-                font-size: 13px;
-                padding: 8px 12px;
-            }
-
-            .exam-sidebar.collapsed .type-tab > div span,
-            .exam-sidebar.collapsed .type-tab-timer {
-                display: inline;
-            }
-
-            .exam-sidebar.collapsed .type-tab-timer {
-                display: none;
-            }
-
-            .exam-sidebar.collapsed .type-tab-count {
-                float: none;
-                margin-left: 6px;
-                margin-top: 0;
-            }
-
-            .exam-sidebar.collapsed .sidebar-header {
-                justify-content: space-between;
-                padding: 8px 12px;
-            }
-
-            .sidebar-header {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                padding: 8px 12px;
-            }
-
-            .sidebar-title {
-                margin-bottom: 0;
-            }
-            
-            .question-type-tabs {
-                display: flex;
-                overflow-x: auto;
-                overflow-y: hidden;
-                flex-wrap: nowrap;
-                padding: 8px;
-                gap: 6px;
-                -webkit-overflow-scrolling: touch;
-            }
-            
-            .type-tab {
-                min-width: max-content;
-                width: auto;
-                white-space: nowrap;
-                border-left: none;
-                border-bottom: 3px solid transparent;
-                padding: 8px 12px;
-                background-color: #f7f9fc;
-                border-radius: 6px;
-            }
-
-            .type-tab:hover {
-                border-left-color: transparent;
-                border-bottom-color: transparent;
-                background-color: #f7f9fc;
-            }
-
-            .type-tab.active {
-                border-left-color: transparent;
-                border-bottom-color: #0066cc;
-            }
-
-            .type-tab-count {
-                float: none;
-                margin-left: 6px;
-            }
-
-            .type-tab-timer {
-                display: none;
-            }
-
             .exam-header {
                 padding: 10px 12px;
             }
@@ -1272,71 +1011,12 @@
     </div>
 
     <div class="exam-layout" id="examLayout" style="display: none;">
-        <!-- Sidebar -->
-        <div class="exam-sidebar collapsed" id="examSidebar">
-            <div class="sidebar-header">
-                <div class="sidebar-header-text">
-                    <div class="sidebar-title">Question Types</div>
-                    <div class="sidebar-timer" id="sidebar-timer">Time Left: 20:00</div>
-                </div>
-                <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-expanded="false" aria-controls="questionTypeTabs" title="Show question types">☰</button>
-            </div>
-            <div class="question-type-tabs" id="questionTypeTabs">
-                @php
-                    $toJapaneseLabel = function ($name) {
-                        $label = trim((string) $name);
-                        if ($label === '') {
-                            return $label;
-                        }
-                        $label = preg_replace('/listening/i', '聴解', $label);
-                        $label = preg_replace('/listen/i', '聴解', $label);
-                        $label = preg_replace('/vocabulary/i', '文字・語彙', $label);
-                        $label = preg_replace('/reading/i', '読解', $label);
-                        $label = preg_replace('/grammar/i', '文法', $label);
-                        $label = preg_replace('/kanji/i', '漢字', $label);
-                        $label = preg_replace('/\s+/', ' ', $label);
-                        $label = preg_replace('/([A-Za-z0-9])([\x{3040}-\x{30ff}\x{4e00}-\x{9faf}])/u', '$1 $2', $label);
-                        return trim($label);
-                    };
-                @endphp
-                @foreach ($questionsByType as $index => $typeGroup)
-                    @php
-                        $typeLabel = strtr(trim($typeGroup['type']->type ?? ''), [
-                            '文字・語彙' => 'Vocabulary', '聴解' => 'Listening',
-                            '読解' => 'Reading', '文法' => 'Grammar', '漢字' => 'Kanji',
-                        ]);
-                        $typeLabel = preg_replace('/listen(ing)?/i', 'Listening', $typeLabel);
-                        $typeLabel = preg_replace('/(\d)\s*(?=[a-z])/i', '$1 ', $typeLabel);
-                    @endphp
-                    <button type="button" class="type-tab {{ $index === 0 ? 'active' : '' }}" 
-                            data-type="{{ $typeGroup['type']->id }}"
-                            data-timer="{{ $typeGroup['type']->timer ?? '' }}"
-                            title="{{ $typeLabel }}"
-                            tabindex="-1"
-                            aria-disabled="true">
-                        <div>
-                            {{ $typeLabel }}
-                            @if(count($typeGroup['sub_sections']) > 0)
-                                <span style="font-size: 11px; color: #999; font-weight: normal;">
-                                    ({{ count($typeGroup['sub_sections']) }} {{ Str::plural('section', count($typeGroup['sub_sections'])) }})
-                                </span>
-                            @endif
-                        </div>
-                        <span class="type-tab-count">{{ count($typeGroup['pages']) }}</span>
-                        @if($typeGroup['type']->timer)
-                            <span class="type-tab-timer" id="type-timer-{{ $typeGroup['type']->id }}">Timer: {{ $typeGroup['type']->timer }}:00</span>
-                        @endif
-                    </button>
-                @endforeach
-            </div>
-        </div>
-
         <!-- Main Content -->
         <div class="exam-main">
             <!-- Header -->
             <div class="exam-header">
                 <div class="exam-header-content">
-                    <div class="exam-title">Test</div>
+                    <div class="exam-title" id="exam-title" aria-live="polite">Test</div>
                     <div class="timer-display" id="timer">Time Left: 20:00</div>
                 </div>
             </div>
@@ -1346,6 +1026,21 @@
         <!-- Question Container -->
         <div id="quiz">
             @php
+                $toJapaneseLabel = function ($name) {
+                    $label = trim((string) $name);
+                    if ($label === '') {
+                        return $label;
+                    }
+                    $label = preg_replace('/listening/i', '聴解', $label);
+                    $label = preg_replace('/listen/i', '聴解', $label);
+                    $label = preg_replace('/vocabulary/i', '文字・語彙', $label);
+                    $label = preg_replace('/reading/i', '読解', $label);
+                    $label = preg_replace('/grammar/i', '文法', $label);
+                    $label = preg_replace('/kanji/i', '漢字', $label);
+                    $label = preg_replace('/\s+/', ' ', $label);
+                    $label = preg_replace('/([A-Za-z0-9])([\x{3040}-\x{30ff}\x{4e00}-\x{9faf}])/u', '$1 $2', $label);
+                    return trim($label);
+                };
                 $globalIndex = 0;
                 $isHiddenOption = function ($text) {
                     $plain = trim(html_entity_decode(strip_tags((string) $text), ENT_QUOTES, 'UTF-8'));
@@ -1354,6 +1049,12 @@
             @endphp
             @foreach ($questionsByType as $typeGroup)
                 @php
+                    $typeLabel = strtr(trim($typeGroup['type']->type ?? ''), [
+                        '文字・語彙' => 'Vocabulary', '聴解' => 'Listening',
+                        '読解' => 'Reading', '文法' => 'Grammar', '漢字' => 'Kanji',
+                    ]);
+                    $typeLabel = preg_replace('/listen(ing)?/i', 'Listening', $typeLabel);
+                    $typeLabel = preg_replace('/(\d)\s*(?=[a-z])/i', '$1 ', $typeLabel);
                     $typeQuestionNumber = 1;
                 @endphp
                 @foreach ($typeGroup['sub_sections'] as $subSectionGroup)
@@ -1368,6 +1069,7 @@
                     @if($shouldGroupOnSamePage)
                         {{-- Display all questions from this sub-section on the same page --}}
                         <div class="question-container quiz-question hidden sub-section-group"
+                             data-type-label="{{ $typeLabel }}"
                              data-type="{{ $typeGroup['type']->id }}"
                              data-timer="{{ $typeGroup['type']->timer ?? '' }}"
                              data-sub-section="{{ $subSection ? $subSection->id : 'none' }}">
@@ -1450,6 +1152,7 @@
                                  data-correct="{{ $page->shuffled_correct_answer ?? $page->correct_answer }}"
                                  data-index="{{ $globalIndex }}"
                                  data-question-number="{{ $questionNumber }}"
+                                 data-type-label="{{ $typeLabel }}"
                                  data-type="{{ $typeGroup['type']->id }}"
                                  data-timer="{{ $typeGroup['type']->timer ?? '' }}">
                                 @if($subSection)
@@ -1713,8 +1416,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             }
             
-            // Update active tab in sidebar
-            updateActiveTab(questionType);
+            document.getElementById("exam-title").textContent = questions[index].dataset.typeLabel || "Test";
             
             // Update timer display for current question type
             updateTimerForQuestionType(questionType);
@@ -1751,12 +1453,6 @@ document.addEventListener("DOMContentLoaded", function () {
             
             const timeStr = formatTime(remaining);
             timerEl.textContent = `Time Left: ${timeStr}`;
-            
-            // Update sidebar timer for this type
-            const typeTimerEl = document.getElementById(`type-timer-${typeId}`);
-            if (typeTimerEl) {
-                typeTimerEl.textContent = `Timer: ${timeStr}`;
-            }
         } else {
             // Use global timer
             const elapsed = Date.now() - startTime;
@@ -1770,12 +1466,6 @@ document.addEventListener("DOMContentLoaded", function () {
             const timeStr = formatTime(remaining);
             timerEl.textContent = `Time Left: ${timeStr}`;
         }
-        
-        // Update sidebar timer
-        const sidebarTimer = document.getElementById('sidebar-timer');
-        if (sidebarTimer) {
-            sidebarTimer.textContent = timerEl.textContent;
-        }
     }
     
     function updateQuestionIndicator(index) {
@@ -1784,20 +1474,6 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("question-indicator").textContent = `Page ${index + 1} of ${totalPages}`;
     }
     
-    function updateActiveTab(typeId) {
-        document.querySelectorAll('.type-tab').forEach(tab => {
-            tab.classList.remove('active');
-            if (tab.dataset.type == typeId) {
-                tab.classList.add('active');
-            }
-        });
-    }
-    
-    function switchToQuestionType(typeId) {
-        // Sidebar is display-only. Question types change only with Next.
-        return;
-    }
-
     function isSameQuestionType(indexA, indexB) {
         if (!questions[indexA] || !questions[indexB]) {
             return false;
@@ -2144,10 +1820,6 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             const timeStr = formatTime(remaining);
             timerEl.textContent = `Time Left: ${timeStr}`;
-            const sidebarTimer = document.getElementById('sidebar-timer');
-            if (sidebarTimer) {
-                sidebarTimer.textContent = `Time Left: ${timeStr}`;
-            }
         }
     }
 
@@ -2221,27 +1893,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
-    const examSidebar = document.getElementById('examSidebar');
-    const sidebarToggle = document.getElementById('sidebarToggle');
-
-    function setSidebarCollapsed(collapsed) {
-        if (!examSidebar || !sidebarToggle) {
-            return;
-        }
-        examSidebar.classList.toggle('collapsed', collapsed);
-        sidebarToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-        sidebarToggle.title = collapsed ? 'Show question types' : 'Hide question types';
-        sidebarToggle.textContent = collapsed ? '☰' : '⟨';
-    }
-
-    if (sidebarToggle) {
-        sidebarToggle.addEventListener('click', function() {
-            setSidebarCollapsed(!examSidebar.classList.contains('collapsed'));
-        });
-    }
-
-    setSidebarCollapsed(true);
-
     function startExam() {
         examStarted = true;
         startTime = Date.now();
@@ -2252,7 +1903,6 @@ document.addEventListener("DOMContentLoaded", function () {
         typeStartTimes = {};
         document.getElementById('examineeModal').style.display = 'none';
         document.getElementById('examLayout').style.display = 'flex';
-        setSidebarCollapsed(true);
         showQuestion(0);
         timerIntervalId = setInterval(updateTimer, 1000);
     }
@@ -2329,7 +1979,6 @@ document.addEventListener("DOMContentLoaded", function () {
         nextQuestion();
     };
 
-    window.switchToQuestionType = switchToQuestionType;
     window.submitExam = submitExam;
 
     document.getElementById('examineeForm').addEventListener('submit', async function(event) {
