@@ -1,6 +1,18 @@
 <x-app-layout>
     <x-slot name="header">
         <style>
+            #attempt-header,
+            #attempt-header *,
+            #printable-result,
+            #printable-result :not(rt, rt *, rp, sub, sup) {
+                font-size: 20px !important;
+                line-height: 1.5;
+            }
+
+            #printable-result .question-label {
+                font-size: 24px !important;
+            }
+
             @media print {
                 @page {
                     margin: 12mm;
@@ -42,7 +54,7 @@
                 }
             }
         </style>
-        <div class="flex justify-between items-center">
+        <div id="attempt-header" class="flex flex-wrap gap-2 justify-between items-center">
             <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
                 {{ __('Exam Attempt Details') }} #{{ $examAttempt->id }}
             </h2>
@@ -148,7 +160,7 @@
                         @foreach($answers as $answer)
                         <div class="print-avoid-break border rounded-lg p-4 {{ $answer->is_correct ? 'bg-green-50 dark:bg-green-900 border-green-200' : 'bg-red-50 dark:bg-red-900 border-red-200' }}">
                             <div class="flex justify-between items-start mb-2">
-                                <div class="font-bold text-gray-900 dark:text-gray-100">
+                                <div class="question-label font-bold text-gray-900 dark:text-gray-100">
                                     Question #{{ $answer->question_number }}
                                 </div>
                                 <div class="text-sm">
@@ -161,7 +173,7 @@
                             </div>
                             
                             <div class="mb-3">
-                                <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Question:</div>
+                                <div class="question-label text-gray-600 dark:text-gray-400 mb-1">Question:</div>
                                 <div class="text-gray-900 dark:text-gray-100">
                                     @if(filled($answer->page?->question))
                                         {!! $answer->page->question !!}
@@ -185,7 +197,7 @@
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <div class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Options:</div>
+                                    <div class="question-label font-medium text-gray-600 dark:text-gray-400 mb-2">Options:</div>
                                     <div class="space-y-1">
                                         @if($answer->option1)
                                             <div class="text-sm {{ $answer->correct_answer == '1' ? 'font-bold text-green-600 dark:text-green-400' : '' }}">
