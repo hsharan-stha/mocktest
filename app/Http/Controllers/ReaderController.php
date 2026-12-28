@@ -270,24 +270,30 @@ public function index(Request $request, $book_id)
         $name = ($type->type ?? '') . ' ' . ($type->typecode ?? '');
         $sectionName = mb_convert_kana($section->name ?? '', 'n', 'UTF-8');
         if (preg_match('/read(?:ing)?\b/i', $name)
-            && preg_match('/^\s*(?:もんだい|問題|mondai)\s*0*3\s*$/iu', $sectionName)) {
+            && preg_match('/^\s*(?:もんだい|問題|mondai)\s*0*([345])\s*$/iu', $sectionName, $mondai)) {
+            $allowed = match ((int) $mondai[1]) {
+                3 => [14, 15, 16, 17],
+                4 => [18, 19],
+                5 => [20, 21],
+            };
             // The query already randomized the rows, so the first variant per number wins.
             $slots = [];
-            $marker = '/\[\s*Q\s*([1-9][0-9]*)\s*\]/i';
+            $hasMarkers = false;
+            $marker = '/\[\s*Q?\s*([1-9][0-9]*)\s*\]/i';
             foreach ($pages as $page) {
                 if (!preg_match($marker, (string) $page->question, $match)) {
                     continue;
                 }
+                $hasMarkers = true;
                 $number = (int) $match[1];
-                if (isset($slots[$number])) {
+                if (!in_array($number, $allowed, true) || isset($slots[$number])) {
                     continue;
                 }
                 $variant = clone $page;
                 $variant->reading_number = $number;
-                $variant->question = preg_replace($marker, '', $page->question, 1);
                 $slots[$number] = $variant;
             }
-            if ($slots) {
+            if ($hasMarkers) {
                 ksort($slots, SORT_NUMERIC);
                 return collect(array_slice($slots, 0, $limit > 0 ? $limit : null));
             }
