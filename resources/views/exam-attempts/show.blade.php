@@ -162,7 +162,13 @@
                             
                             <div class="mb-3">
                                 <div class="text-sm text-gray-600 dark:text-gray-400 mb-1">Question:</div>
-                                <div class="text-gray-900 dark:text-gray-100">{{ $answer->question_text }}</div>
+                                <div class="text-gray-900 dark:text-gray-100">
+                                    @if(filled($answer->page?->question))
+                                        {!! $answer->page->question !!}
+                                    @else
+                                        {{ $answer->question_text }}
+                                    @endif
+                                </div>
                             </div>
                             
                             @if($answer->page && $answer->page->page_image)
@@ -171,6 +177,12 @@
                                 </div>
                             @endif
                             
+                            @if($answer->page?->page_html)
+                                <audio controls preload="none" class="no-print mb-3 w-full"
+                                       aria-label="Question {{ $answer->question_number }} audio"
+                                       src="{{ asset($answer->page->page_html) }}"></audio>
+                            @endif
+
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <div class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Options:</div>
