@@ -61,7 +61,7 @@ public function index(Request $request, $book_id)
         if ($subSections->isNotEmpty()) {
             // Process pages with sub-sections - limit to sub-section count
             foreach ($subSections as $subSection) {
-                // Each sub-section is one NAT page and contains only this sub-section's count.
+                // Each sub-section is one page and contains only this sub-section's count.
                 $query = Page::where('book_id', $book_id)
                     ->where('type_id', $type->id)
                     ->where('sub_section_id', $subSection->id);
@@ -75,7 +75,7 @@ public function index(Request $request, $book_id)
                 );
                 
                 if ($subSectionPages->isNotEmpty()) {
-                    // For NAT Test: Use the limited questions directly (one page per sub-section)
+                    // Use the limited questions directly (one page per sub-section)
                     $shuffledPages = $this->shufflePageOptions(
                         $subSectionPages->all(),
                         $type,

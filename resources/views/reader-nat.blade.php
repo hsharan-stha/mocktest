@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NATテスト - 試験</title>
+    <title>試験</title>
     <style>
         * {
             margin: 0;
@@ -1331,7 +1331,7 @@
             <!-- Header -->
             <div class="exam-header">
                 <div class="exam-header-content">
-                    <div class="exam-title">NATテスト - 試験</div>
+                    <div class="exam-title">試験</div>
                     <div class="timer-display" id="timer">残り時間: 20:00</div>
                 </div>
             </div>
@@ -1353,7 +1353,7 @@
                 @endphp
                 @foreach ($typeGroup['sub_sections'] as $subSectionGroup)
                     @php
-                        // For NAT Test category: Always group questions based on sub-section count or question type count
+                        // Group questions based on sub-section count or question type count
                         // Display questions per page as per count in sub-section or question type
                         $subSection = $subSectionGroup['sub_section'];
                         $subSectionPages = $subSectionGroup['pages'];
