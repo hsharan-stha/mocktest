@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>試験</title>
+    <title>Test</title>
     <style>
         * {
             margin: 0;
@@ -1241,7 +1241,7 @@
 <body>
     <div id="imageDialog" class="image-dialog" role="dialog" aria-modal="true" aria-label="画像を拡大表示">
         <button type="button" class="image-dialog-close" id="imageDialogClose" aria-label="画像を閉じる">&times;</button>
-        <img id="imageDialogImg" alt="問題画像">
+        <img id="imageDialogImg" alt="Question image">
     </div>
 
     <div id="examineeModal" class="examinee-modal" style="display: block;" role="dialog" lang="en" aria-modal="true" aria-labelledby="examineeModalTitle">
@@ -1276,10 +1276,10 @@
         <div class="exam-sidebar collapsed" id="examSidebar">
             <div class="sidebar-header">
                 <div class="sidebar-header-text">
-                    <div class="sidebar-title">問題タイプ</div>
-                    <div class="sidebar-timer" id="sidebar-timer">残り時間: 20:00</div>
+                    <div class="sidebar-title">Question Types</div>
+                    <div class="sidebar-timer" id="sidebar-timer">Time Left: 20:00</div>
                 </div>
-                <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-expanded="false" aria-controls="questionTypeTabs" title="問題タイプを開く">☰</button>
+                <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-expanded="false" aria-controls="questionTypeTabs" title="Show question types">☰</button>
             </div>
             <div class="question-type-tabs" id="questionTypeTabs">
                 @php
@@ -1301,7 +1301,12 @@
                 @endphp
                 @foreach ($questionsByType as $index => $typeGroup)
                     @php
-                        $typeLabel = $toJapaneseLabel($typeGroup['type']->type);
+                        $typeLabel = strtr(trim($typeGroup['type']->type ?? ''), [
+                            '文字・語彙' => 'Vocabulary', '聴解' => 'Listening',
+                            '読解' => 'Reading', '文法' => 'Grammar', '漢字' => 'Kanji',
+                        ]);
+                        $typeLabel = preg_replace('/listen(ing)?/i', 'Listening', $typeLabel);
+                        $typeLabel = preg_replace('/(\d)\s*(?=[a-z])/i', '$1 ', $typeLabel);
                     @endphp
                     <button type="button" class="type-tab {{ $index === 0 ? 'active' : '' }}" 
                             data-type="{{ $typeGroup['type']->id }}"
@@ -1313,13 +1318,13 @@
                             {{ $typeLabel }}
                             @if(count($typeGroup['sub_sections']) > 0)
                                 <span style="font-size: 11px; color: #999; font-weight: normal;">
-                                    ({{ count($typeGroup['sub_sections']) }}セクション)
+                                    ({{ count($typeGroup['sub_sections']) }} {{ Str::plural('section', count($typeGroup['sub_sections'])) }})
                                 </span>
                             @endif
                         </div>
                         <span class="type-tab-count">{{ count($typeGroup['pages']) }}</span>
                         @if($typeGroup['type']->timer)
-                            <span class="type-tab-timer" id="type-timer-{{ $typeGroup['type']->id }}">タイマー: {{ $typeGroup['type']->timer }}:00</span>
+                            <span class="type-tab-timer" id="type-timer-{{ $typeGroup['type']->id }}">Timer: {{ $typeGroup['type']->timer }}:00</span>
                         @endif
                     </button>
                 @endforeach
@@ -1331,8 +1336,8 @@
             <!-- Header -->
             <div class="exam-header">
                 <div class="exam-header-content">
-                    <div class="exam-title">試験</div>
-                    <div class="timer-display" id="timer">残り時間: 20:00</div>
+                    <div class="exam-title">Test</div>
+                    <div class="timer-display" id="timer">Time Left: 20:00</div>
                 </div>
             </div>
 
@@ -1370,7 +1375,7 @@
                                 <div class="question-section-header">
                                     {{ $toJapaneseLabel($subSection->name) }}
                                     @if(isset($subSectionGroup['chunk_index']) && $subSectionGroup['chunk_index'] > 0)
-                                        <span style="font-size: 14px; font-weight: normal; color: #666;">({{ $subSectionGroup['chunk_index'] + 1 }}ページ)</span>
+                                        <span style="font-size: 14px; font-weight: normal; color: #666;">(Page {{ $subSectionGroup['chunk_index'] + 1 }})</span>
                                     @endif
                                 </div>
                             @endif
@@ -1395,7 +1400,7 @@
                                         @if($page->page_image)
                                             <div class="question-image-container">
                                                 <img src="{{ asset($page->page_image) }}" 
-                                                     alt="問題画像" 
+                                                     alt="Question image"
                                                      class="question-image"
                                                      onerror="this.style.display='none';">
                                             </div>
@@ -1466,7 +1471,7 @@
                                     @if($page->page_image)
                                         <div class="question-image-container">
                                             <img src="{{ asset($page->page_image) }}" 
-                                                 alt="問題画像" 
+                                                 alt="Question image"
                                                  class="question-image"
                                                  onerror="this.style.display='none';">
                                         </div>
@@ -1511,45 +1516,45 @@
 
         <!-- Navigation Section -->
         <div class="navigation-section">
-            <button class="nav-button btn-previous" id="btn-previous" onclick="previousQuestion()" disabled>前へ</button>
+            <button class="nav-button btn-previous" id="btn-previous" onclick="previousQuestion()" disabled>Previous</button>
             <div id="question-indicator">
-                1ページ
+                Page 1
             </div>
-            <button class="nav-button btn-next" id="btn-next" onclick="nextQuestion()">次へ</button>
-            <button class="nav-button btn-submit hidden" id="btn-submit" onclick="submitExam()">試験を提出</button>
+            <button class="nav-button btn-next" id="btn-next" onclick="nextQuestion()">Next</button>
+            <button class="nav-button btn-submit hidden" id="btn-submit" onclick="submitExam()">Submit Test</button>
         </div>
 
         <!-- Result Section -->
         <div id="result" class="hidden">
             <div class="result-container">
                 <div class="result-header">
-                    <div class="result-title">試験が終了しました</div>
+                    <div class="result-title">Test Completed</div>
                 </div>
                 <div class="result-score" id="result-score">0%</div>
                 <div class="result-stats">
                     <div class="stat-box">
                         <div class="stat-value" id="stat-total">0</div>
-                        <div class="stat-label">問題数</div>
+                        <div class="stat-label">Total Questions</div>
                     </div>
                     <div class="stat-box stat-correct">
                         <div class="stat-value" id="stat-correct">0</div>
-                        <div class="stat-label">正解</div>
+                        <div class="stat-label">Correct</div>
                     </div>
                     <div class="stat-box stat-incorrect">
                         <div class="stat-value" id="stat-incorrect">0</div>
-                        <div class="stat-label">不正解</div>
+                        <div class="stat-label">Incorrect</div>
                     </div>
                 </div>
                 
                 <!-- Incorrect Answers Section -->
                 <div class="incorrect-answers-section" id="incorrect-answers-section" style="display: none;">
-                    <div class="incorrect-answers-title">不正解の確認</div>
+                    <div class="incorrect-answers-title">Review Incorrect Answers</div>
                     <div id="incorrect-answers-list"></div>
                 </div>
                 
                 <div class="result-actions">
-                    <a href="{{ route('library.index') }}" class="nav-button btn-next">ライブラリに戻る</a>
-                    <a href="{{ route('reader.read', ['book_id' => $book_id]) }}" class="nav-button btn-submit">もう一度受験</a>
+                    <a href="{{ route('library.index') }}" class="nav-button btn-next">Back to Library</a>
+                    <a href="{{ route('reader.read', ['book_id' => $book_id]) }}" class="nav-button btn-submit">Retake Test</a>
                 </div>
             </div>
         </div>
@@ -1745,12 +1750,12 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             
             const timeStr = formatTime(remaining);
-            timerEl.textContent = `残り時間: ${timeStr}`;
+            timerEl.textContent = `Time Left: ${timeStr}`;
             
             // Update sidebar timer for this type
             const typeTimerEl = document.getElementById(`type-timer-${typeId}`);
             if (typeTimerEl) {
-                typeTimerEl.textContent = `タイマー: ${timeStr}`;
+                typeTimerEl.textContent = `Timer: ${timeStr}`;
             }
         } else {
             // Use global timer
@@ -1763,7 +1768,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             
             const timeStr = formatTime(remaining);
-            timerEl.textContent = `残り時間: ${timeStr}`;
+            timerEl.textContent = `Time Left: ${timeStr}`;
         }
         
         // Update sidebar timer
@@ -1776,7 +1781,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function updateQuestionIndicator(index) {
         // Show current page number and total pages (question containers)
         const totalPages = questions.length;
-        document.getElementById("question-indicator").textContent = `${index + 1} / ${totalPages}ページ`;
+        document.getElementById("question-indicator").textContent = `Page ${index + 1} of ${totalPages}`;
     }
     
     function updateActiveTab(typeId) {
@@ -1885,7 +1890,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (examSubmitted || !examAttemptId) {
             return;
         }
-        if (!skipConfirm && !confirm("試験を提出しますか？提出後は回答を変更できません。")) {
+        if (!skipConfirm && !confirm("Submit the test? You cannot change your answers after submission.")) {
             return;
         }
 
@@ -1952,7 +1957,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         } catch (error) {
             console.error('Error submitting exam:', error);
-            alert(error.message || '試験結果を保存できませんでした。もう一度お試しください。');
+            alert(error.message || 'Could not save your test results. Please try again.');
         }
         
         showResult();
@@ -2007,7 +2012,7 @@ document.addEventListener("DOMContentLoaded", function () {
             
             // Check if answer is incorrect or not answered
             if (!userAnswer || userAnswer !== correctAnswer) {
-                const userAnswerText = userAnswer ? getOptionText(q, userAnswer) : '未回答';
+                const userAnswerText = userAnswer ? getOptionText(q, userAnswer) : 'Unanswered';
                 const correctAnswerText = getOptionText(q, correctAnswer);
                 const userAnswerLabel = userAnswer ? getOptionLabel(userAnswer) : 'N/A';
                 const correctAnswerLabel = getOptionLabel(correctAnswer);
@@ -2055,8 +2060,8 @@ document.addEventListener("DOMContentLoaded", function () {
             section.style.display = 'block';
             list.innerHTML = `
                 <div class="no-incorrect">
-                    <p style="font-size: 20px; color: #28a745; font-weight: bold; margin-bottom: 10px;">満点です！</p>
-                    <p>すべての問題に正解しました。すばらしい結果です。</p>
+                    <p style="font-size: 20px; color: #28a745; font-weight: bold; margin-bottom: 10px;">Perfect Score!</p>
+                    <p>You answered every question correctly. Great work!</p>
                 </div>
             `;
             return;
@@ -2072,7 +2077,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <div class="question-media incorrect-question-media">
                     ${item.imageSrc ? `
                         <div class="question-image-container">
-                            <img src="${escapeHtml(item.imageSrc)}" alt="問題画像" class="question-image">
+                            <img src="${escapeHtml(item.imageSrc)}" alt="Question image"class="question-image">
                         </div>
                     ` : ''}
                     ${item.audioSrc ? `
@@ -2090,13 +2095,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 ${mediaHtml}
                 <div class="answer-comparison">
                     <div class="answer-box your-answer-box">
-                        <div class="answer-label your-answer-label">あなたの回答</div>
+                        <div class="answer-label your-answer-label">Your Answer</div>
                         <div class="answer-value">
                             <strong>${item.userAnswerLabel}.</strong> ${item.userAnswer === '0' ? escapeHtml(item.userAnswerText) : item.userAnswerText}
                         </div>
                     </div>
                     <div class="answer-box correct-answer-box">
-                        <div class="answer-label correct-answer-label">正解</div>
+                        <div class="answer-label correct-answer-label">Correct Answer</div>
                         <div class="answer-value">
                             <strong>${item.correctAnswerLabel}.</strong> ${item.correctAnswerText}
                         </div>
@@ -2138,10 +2143,10 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
             }
             const timeStr = formatTime(remaining);
-            timerEl.textContent = `残り時間: ${timeStr}`;
+            timerEl.textContent = `Time Left: ${timeStr}`;
             const sidebarTimer = document.getElementById('sidebar-timer');
             if (sidebarTimer) {
-                sidebarTimer.textContent = `残り時間: ${timeStr}`;
+                sidebarTimer.textContent = `Time Left: ${timeStr}`;
             }
         }
     }
@@ -2170,7 +2175,7 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
         imageDialogImg.src = src;
-        imageDialogImg.alt = alt || "拡大画像";
+        imageDialogImg.alt = alt || "Enlarged image";
         imageDialog.classList.add("open");
     }
 
@@ -2225,7 +2230,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         examSidebar.classList.toggle('collapsed', collapsed);
         sidebarToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-        sidebarToggle.title = collapsed ? '問題タイプを開く' : '問題タイプを閉じる';
+        sidebarToggle.title = collapsed ? 'Show question types' : 'Hide question types';
         sidebarToggle.textContent = collapsed ? '☰' : '⟨';
     }
 
