@@ -4,7 +4,7 @@
         @if ($cartList->isEmpty())
             <div class="text-center py-12">
                 <p class="text-slate-600 text-xl font-semibold">{{ __('cart.empty') }}</p>
-                <a href="/"
+                <a href="{{ url('/') }}"
                     class="mt-4 inline-block bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white py-3 px-8 rounded-lg shadow-md hover:shadow-lg transition-all font-medium">
                     {{ __('cart.browseBooks') }}
                 </a>
@@ -97,7 +97,7 @@
                     class="bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white py-3 px-8 rounded-lg shadow-md hover:shadow-lg inline-block font-semibold transition-all">
                     {{ __('cart.proceedToCheckout') }}
                 </button>
-                <a href="/"
+                <a href="{{ url('/') }}"
                     class="bg-slate-200 hover:bg-slate-300 text-slate-700 py-3 px-8 rounded-lg shadow-md hover:shadow-lg inline-block font-semibold transition-all">
                     {{ __('cart.cancel') }}
                 </a>
