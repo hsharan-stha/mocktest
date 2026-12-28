@@ -202,25 +202,41 @@
                                         @if($answer->option1)
                                             <div class="text-sm {{ $answer->correct_answer == '1' ? 'font-bold text-green-600 dark:text-green-400' : '' }}">
                                                 A. {!! $answer->option1 !!}
-                                                @if($answer->correct_answer == '1') ✓ @endif
+                                                @if($answer->correct_answer == '1')
+                                                    ✓
+                                                @elseif($answer->selected_answer == '1')
+                                                    <span class="font-bold text-red-600 dark:text-red-400" role="img" aria-label="Incorrect selection">✗</span>
+                                                @endif
                                             </div>
                                         @endif
                                         @if($answer->option2)
                                             <div class="text-sm {{ $answer->correct_answer == '2' ? 'font-bold text-green-600 dark:text-green-400' : '' }}">
                                                 B. {!! $answer->option2 !!}
-                                                @if($answer->correct_answer == '2') ✓ @endif
+                                                @if($answer->correct_answer == '2')
+                                                    ✓
+                                                @elseif($answer->selected_answer == '2')
+                                                    <span class="font-bold text-red-600 dark:text-red-400" role="img" aria-label="Incorrect selection">✗</span>
+                                                @endif
                                             </div>
                                         @endif
                                         @if($answer->option3)
                                             <div class="text-sm {{ $answer->correct_answer == '3' ? 'font-bold text-green-600 dark:text-green-400' : '' }}">
                                                 C. {!! $answer->option3 !!}
-                                                @if($answer->correct_answer == '3') ✓ @endif
+                                                @if($answer->correct_answer == '3')
+                                                    ✓
+                                                @elseif($answer->selected_answer == '3')
+                                                    <span class="font-bold text-red-600 dark:text-red-400" role="img" aria-label="Incorrect selection">✗</span>
+                                                @endif
                                             </div>
                                         @endif
                                         @if($answer->option4)
                                             <div class="text-sm {{ $answer->correct_answer == '4' ? 'font-bold text-green-600 dark:text-green-400' : '' }}">
                                                 D. {!! $answer->option4 !!}
-                                                @if($answer->correct_answer == '4') ✓ @endif
+                                                @if($answer->correct_answer == '4')
+                                                    ✓
+                                                @elseif($answer->selected_answer == '4')
+                                                    <span class="font-bold text-red-600 dark:text-red-400" role="img" aria-label="Incorrect selection">✗</span>
+                                                @endif
                                             </div>
                                         @endif
                                     </div>
