@@ -67,11 +67,11 @@ public function index(Request $request, $book_id)
                     ->where('sub_section_id', $subSection->id);
                 $this->applyQuestionOrder($query, $type);
 
-                $subSectionPages = $this->selectQuestionBatch(
+                $subSectionPages = $this->selectSectionPages(
                     $query->get(),
-                    (int) ($subSection->count ?? 0),
-                    $attemptIndex,
-                    $this->isListeningType($type)
+                    $type,
+                    $subSection,
+                    $attemptIndex
                 );
                 
                 if ($subSectionPages->isNotEmpty()) {
@@ -262,6 +262,38 @@ public function index(Request $request, $book_id)
         $query->inRandomOrder();
 
         return $query;
+    }
+
+    private function selectSectionPages($pages, $type, $section, int $attemptIndex)
+    {
+        $limit = (int) ($section->count ?? 0);
+        $name = ($type->type ?? '') . ' ' . ($type->typecode ?? '');
+        $sectionName = mb_convert_kana($section->name ?? '', 'n', 'UTF-8');
+        if (preg_match('/read(?:ing)?\b/i', $name)
+            && preg_match('/^\s*(?:もんだい|問題|mondai)\s*0*3\s*$/iu', $sectionName)) {
+            // The query already randomized the rows, so the first variant per number wins.
+            $slots = [];
+            $marker = '/\[\s*Q\s*([1-9][0-9]*)\s*\]/i';
+            foreach ($pages as $page) {
+                if (!preg_match($marker, (string) $page->question, $match)) {
+                    continue;
+                }
+                $number = (int) $match[1];
+                if (isset($slots[$number])) {
+                    continue;
+                }
+                $variant = clone $page;
+                $variant->reading_number = $number;
+                $variant->question = preg_replace($marker, '', $page->question, 1);
+                $slots[$number] = $variant;
+            }
+            if ($slots) {
+                ksort($slots, SORT_NUMERIC);
+                return collect(array_slice($slots, 0, $limit > 0 ? $limit : null));
+            }
+        }
+
+        return $this->selectQuestionBatch($pages, $limit, $attemptIndex, $this->isListeningType($type));
     }
 
     private function selectQuestionBatch($pages, int $limit, int $attemptIndex, bool $sequential)
