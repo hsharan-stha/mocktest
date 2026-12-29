@@ -20,7 +20,7 @@ class ReaderController extends Controller
 public function index(Request $request, $book_id)
 {
     $userId = Auth::id();
-    Book::findOrFail($book_id);
+    $book = Book::with('category')->findOrFail($book_id);
 
     // Check access before loading questions, but defer the decrement until the
     // book is confirmed to have readable pages.
@@ -42,7 +42,7 @@ public function index(Request $request, $book_id)
     $attemptIndex = max(0, $originalQuantity - $remainingQuantity);
 
     // --- Fetch questions grouped by question type ---
-    $questionTypes = QuestionType::orderBy('order')->get();
+    $questionTypes = QuestionType::with('category')->orderBy('order')->get();
     
     $questionsByType = [];
     $allPages = [];
@@ -71,7 +71,8 @@ public function index(Request $request, $book_id)
                     $query->get(),
                     $type,
                     $subSection,
-                    $attemptIndex
+                    $attemptIndex,
+                    ($book->category?->name ?? '') . ' ' . $book->name
                 );
                 
                 if ($subSectionPages->isNotEmpty()) {
@@ -264,17 +265,24 @@ public function index(Request $request, $book_id)
         return $query;
     }
 
-    private function selectSectionPages($pages, $type, $section, int $attemptIndex)
+    private function selectSectionPages($pages, $type, $section, int $attemptIndex, string $bookLabel = '')
     {
         $limit = (int) ($section->count ?? 0);
         $name = ($type->type ?? '') . ' ' . ($type->typecode ?? '');
         $sectionName = mb_convert_kana($section->name ?? '', 'n', 'UTF-8');
-        if (preg_match('/read(?:ing)?\b/i', $name)
-            && preg_match('/^\s*(?:もんだい|問題|mondai)\s*0*([345])\s*$/iu', $sectionName, $mondai)) {
+        if (preg_match('/read(?:ing)?(?:\b|_|q[45])/i', $name)
+            && preg_match('/^\s*(?:もんだい|問題|mondai)\s*0*([3456])\s*$/iu', $sectionName, $mondai)) {
+            $labels = $name . ' ' . ($type->category->name ?? '') . ' ' . $bookLabel;
+            preg_match('/q[\s_-]*([45])(?!\d)/i', $labels, $level);
+            $isQ4 = ($level[1] ?? null) === '4';
+            if (!$isQ4 && $mondai[1] === '6') {
+                return $this->selectQuestionBatch($pages, $limit, $attemptIndex, false);
+            }
             $allowed = match ((int) $mondai[1]) {
-                3 => [14, 15, 16, 17],
-                4 => [18, 19],
-                5 => [20, 21],
+                3 => $isQ4 ? range(18, 21) : range(14, 17),
+                4 => $isQ4 ? range(22, 24) : [18, 19],
+                5 => $isQ4 ? range(25, 27) : [20, 21],
+                6 => [28, 29],
             };
             // The query already randomized the rows, so the first variant per number wins.
             $slots = [];
@@ -295,7 +303,7 @@ public function index(Request $request, $book_id)
             }
             if ($hasMarkers) {
                 ksort($slots, SORT_NUMERIC);
-                return collect(array_slice($slots, 0, $limit > 0 ? $limit : null));
+                return collect(array_slice($slots, 0, $isQ4 || $limit <= 0 ? null : $limit));
             }
         }
 
