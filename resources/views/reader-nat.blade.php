@@ -529,29 +529,6 @@
             margin-bottom: 20px;
         }
         
-        .incorrect-question-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 15px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        
-        .incorrect-question-number {
-            font-size: 18px;
-            font-weight: bold;
-            color: #dc3545;
-        }
-        
-        .incorrect-question-text {
-            font-size: 18px;
-            color: #333;
-            line-height: 1.6;
-            flex: 1;
-            min-width: 200px;
-        }
-
         .incorrect-question-media {
             margin: 12px 0 4px;
         }
@@ -1675,10 +1652,7 @@ document.addEventListener("DOMContentLoaded", function () {
         allQuestionItems.forEach((q, index) => {
             const correctAnswer = q.dataset.correct;
             const userAnswer = answers[index];
-            const questionTextEl = q.querySelector('.question-text');
-            const questionNumber = Number(q.dataset.questionNumber);
-            const questionText = questionTextEl ? questionTextEl.textContent.trim() : '';
-            const questionImage = q.querySelector('.question-image');
+            const questionImage = q.querySelector('.question-media .question-image');
             const questionAudio = q.querySelector('.question-audio-container audio');
             const imageSrc = questionImage && questionImage.style.display !== 'none'
                 ? (questionImage.currentSrc || questionImage.getAttribute('src') || '')
@@ -1696,8 +1670,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 const correctAnswerLabel = getOptionLabel(correctAnswer);
                 
                 incorrectAnswers.push({
-                    questionNumber: questionNumber,
-                    questionText: questionText,
+                    prompt: q.querySelector('.question-prompt'),
                     imageSrc: imageSrc,
                     audioSrc: audioSrc,
                     userAnswer: userAnswer || '0',
@@ -1766,10 +1739,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 </div>
             ` : '';
             answerItem.innerHTML = `
-                <div class="incorrect-question-header">
-                    <div class="incorrect-question-number">${item.questionNumber}).</div>
-                </div>
-                <div class="incorrect-question-text">${escapeHtml(item.questionText)}</div>
                 ${mediaHtml}
                 <div class="answer-comparison">
                     <div class="answer-box your-answer-box">
@@ -1786,6 +1755,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     </div>
                 </div>
             `;
+            // Reuse the displayed markup without parsing the question as HTML again.
+            if (item.prompt) answerItem.prepend(item.prompt.cloneNode(true));
             list.appendChild(answerItem);
             setupListeningPlayers(answerItem);
         });
