@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'catalog' => 'Mock tests',
+    'noResults' => 'No books found. Try a different category or title.',
     'online_exam' => 'Japanese Mocktest',
     'search' => 'Search',
     'clear' => 'Clear',

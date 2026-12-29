@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'catalog' => '模擬試験',
+    'noResults' => '該当する書籍がありません。',
     'online_exam' => '日本語模擬試験',
     'search' => '検索',
     'clear' => 'クリア',
