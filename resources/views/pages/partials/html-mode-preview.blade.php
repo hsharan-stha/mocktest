@@ -71,10 +71,14 @@
     .html-mode-item:last-child {
         margin-bottom: 0;
     }
+    .html-mode-content,
+    .html-mode-label,
+    .html-mode-options {
+        font-size: 24px;
+    }
     .html-mode-label {
         display: block;
         margin-bottom: 4px;
-        font-size: 12px;
         font-weight: 700;
         color: #4b5563;
         text-transform: uppercase;
