@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'samples' => 'Sample questions',
     'emptyCart' => 'Your cart is empty',
     'emptyCartInfo' => 'Looks like you haven’t added anything yet!',
     'addToCart' => 'Add to Cart',

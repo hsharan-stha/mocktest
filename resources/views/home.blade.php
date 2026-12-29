@@ -89,7 +89,7 @@
             const isEmailVerified = isLoggedIn ? @json(Auth::check() && Auth::user()->hasVerifiedEmail()) : false;
 
             if (isLoggedIn && isEmailVerified) {
-                fetch('/cart-bulk', {
+                fetch(@js(route('cart.store-bulk')), {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -101,7 +101,7 @@
                     .then(data => {
                         if (data.success) {
                             localStorage.removeItem("cart_items");
-                            window.location.href = "/cart-web";
+                            proceedToBuy();
                         }
                     })
                     .catch(error => console.error('Error:', error));

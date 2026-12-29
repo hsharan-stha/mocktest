@@ -62,6 +62,7 @@ class CartController extends Controller
         if ($existing) {
             return response()->json([
                 'success' => false,
+                'alreadyInCart' => true,
                 'message' => 'Already in cart.',
                 'bookInfo' => $bookInfo,
                 'cartCount' => Cart::where('user_id', Auth::user()->id)->count()

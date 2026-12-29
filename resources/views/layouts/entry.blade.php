@@ -139,7 +139,7 @@
                         <span class="absolute right-4 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex justify-center items-center hidden" id="cart-count-sidebar"></span>
                     </a>
                 @else
-                    <a href="{{ route('cart.index-web') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-700 hover:bg-primary-50 hover:text-primary-700 transition-all group relative">
+                    <a href="{{ route('login-register') }}" class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-700 hover:bg-primary-50 hover:text-primary-700 transition-all group relative">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 group-hover:text-primary-600">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
                         </svg>
@@ -342,7 +342,7 @@
 </script>
 
 <script>
-    function addToCart(button, book, quantity = 1) {
+    function addToCart(button, book, quantity = 1, checkout = false) {
         const isLoggedIn = @json(Auth::check());
         const isEmailVerified = isLoggedIn ? @json(Auth::check() && Auth::user()->hasVerifiedEmail()) : false;
         if (!isLoggedIn) {
@@ -365,9 +365,11 @@
                 cartItems.push({ ...book, qty: quantity });
                 localStorage.setItem('cart_items', JSON.stringify(cartItems));
                 cartCountdisplay(cartItems.length);
-                showToast('Added to cart successfully.');
+            }
+            if (checkout) {
+                proceedToBuy();
             } else {
-                showToast('Already in cart.');
+                showToast(existingItem ? 'Already in cart.' : 'Added to cart successfully.');
             }
             return;
         }
@@ -403,8 +405,12 @@
                 return data;
             })
             .then(data => {
-                if (data.success && data.cartCount !== undefined) {
+                if (data.cartCount !== undefined) {
                     cartCountdisplay(data.cartCount);
+                }
+                if (checkout && (data.success || data.alreadyInCart)) {
+                    proceedToBuy();
+                    return;
                 }
                 showToast(data.message || 'Failed to add item to cart.');
             })
@@ -421,7 +427,7 @@
 
     function updateQuantity(bookId, quantity = 0) {
         if (quantity == 0) return;
-        fetch('/cart/update-quantity', {
+        fetch(@js(route('cart.update-quantity')), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -451,7 +457,7 @@
     }
 
     function deleteCart(bookId) {
-        fetch('/cart/delete-cart', {
+        fetch(@js(route('cart.delete-cart')), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -490,14 +496,7 @@
 </script>
 <script>
     function proceedToBuy() {
-        const isLoggedIn = @json(Auth::check());
-        const isEmailVerified = isLoggedIn ? @json(Auth::check() && Auth::user()->hasVerifiedEmail()) : false;
-
-        if (isLoggedIn) {
-            window.location.href = "/cart-web";
-        } else {
-            window.location.href = "/login-register";
-        }
+        window.location.href = @js(route(Auth::check() ? 'cart.index-web' : 'login-register'));
     }
     
     // Initialize cart count on page load
@@ -507,7 +506,7 @@
         // Initialize cart count display based on login status
         if (isLoggedIn) {
             // Fetch cart count from API
-            fetch('/cart')
+            fetch(@js(route('cart.index')))
                 .then(response => response.json())
                 .then(data => {
                     const cartCount = data.cartList?.length || 0;
@@ -540,7 +539,7 @@
         closeBuyModal();
         document.getElementById("proceedToBuy").setAttribute("disabled", true);
         document.getElementById("proceedToBuy").innerText = "{{ __('home.loading') }}"
-        fetch('/purchases', {
+        fetch(@js(route('purchases.store')), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -556,7 +555,7 @@
             .then(response => response.json())
             .then(data => {
                 console.log('Success:', data);
-                window.location.href = `/purchases?purchase_id=${data?.purchase_id}`;
+                window.location.href = @js(route('purchases.index')) + '?purchase_id=' + encodeURIComponent(data.purchase_id);
             })
             .catch(error => {
                 console.error('Error:', error);
