@@ -1363,6 +1363,32 @@ document.addEventListener("DOMContentLoaded", function () {
         typeStartTimes[currentQuestionTypeId] = Date.now();
     }
 
+    function getCurrentPageQuestionNumbers(questionContainer) {
+        if (!questionContainer) {
+            return [];
+        }
+
+        const items = questionContainer.classList.contains('sub-section-group')
+            ? questionContainer.querySelectorAll('.question-item')
+            : [questionContainer];
+
+        return Array.from(items)
+            .map(item => Number(item.dataset.questionNumber))
+            .filter(number => Number.isFinite(number) && number > 0);
+    }
+
+    function formatExamTitle(questionContainer) {
+        const typeLabel = questionContainer?.dataset.typeLabel || "Test";
+        const numbers = getCurrentPageQuestionNumbers(questionContainer);
+        if (!numbers.length) {
+            return typeLabel;
+        }
+
+        const from = Math.min(...numbers);
+        const to = Math.max(...numbers);
+        return from === to ? `${typeLabel} (${from})` : `${typeLabel} (${from}-${to})`;
+    }
+
     function showQuestion(index) {
         const questionType = questions[index] ? questions[index].dataset.type : null;
         if (currentQuestionTypeId && currentQuestionTypeId !== questionType) {
@@ -1395,7 +1421,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             }
             
-            document.getElementById("exam-title").textContent = questions[index].dataset.typeLabel || "Test";
+            document.getElementById("exam-title").textContent = formatExamTitle(questions[index]);
             
             // Update timer display for current question type
             updateTimerForQuestionType(questionType);

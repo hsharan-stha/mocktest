@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Question Range Preview</title>
+    <style>
+        body { margin: 0; font-family: sans-serif; background: #f5f5f5; }
+        .exam-header { background: #fff; border-bottom: 3px solid #0066cc; padding: 12px 18px; }
+        .exam-header-content { display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+        .exam-title { font-size: 26px; font-weight: bold; color: #0066cc; }
+        .timer-display { font-size: 24px; font-weight: bold; color: #d32f2f; background: #fff3cd; padding: 8px 16px; border-radius: 5px; border: 2px solid #ffc107; }
+        .page { padding: 24px; }
+        .hidden { display: none; }
+        .question-item, .quiz-question { margin-bottom: 12px; }
+        button { margin-right: 8px; padding: 8px 14px; }
+    </style>
+</head>
+<body>
+    <div class="exam-header">
+        <div class="exam-header-content">
+            <div class="exam-title" id="exam-title">Test</div>
+            <div class="timer-display">Time Left: 20:00</div>
+        </div>
+    </div>
+    <div class="page">
+        <div class="question-container quiz-question hidden sub-section-group" data-type-label="Q5 Listening" data-type="3">
+            <div class="question-item" data-question-number="1">1). Listening question</div>
+            <div class="question-item" data-question-number="2">2). Listening question</div>
+            <div class="question-item" data-question-number="3">3). Listening question</div>
+            <div class="question-item" data-question-number="4">4). Listening question</div>
+            <div class="question-item" data-question-number="5">5). Listening question</div>
+        </div>
+        <div class="question-container quiz-question hidden sub-section-group" data-type-label="Q5 Listening" data-type="3">
+            <div class="question-item" data-question-number="6">6). Listening question</div>
+            <div class="question-item" data-question-number="7">7). Listening question</div>
+            <div class="question-item" data-question-number="8">8). Listening question</div>
+        </div>
+        <div class="question-container quiz-question hidden" data-type-label="Q5 Reading" data-type="2" data-question-number="1">
+            1). Reading question
+        </div>
+        <div class="question-container quiz-question hidden sub-section-group" data-type-label="Q5 Reading" data-type="2">
+            <div class="question-item" data-question-number="2">2). Reading question</div>
+            <div class="question-item" data-question-number="3">3). Reading question</div>
+            <div class="question-item" data-question-number="4">4). Reading question</div>
+        </div>
+        <button id="prev">Previous</button>
+        <button id="next">Next</button>
+        <div id="page-label"></div>
+    </div>
+    <script>
+        const questions = document.querySelectorAll(".quiz-question");
+        let current = 0;
+
+        function getCurrentPageQuestionNumbers(questionContainer) {
+            if (!questionContainer) return [];
+            const items = questionContainer.classList.contains('sub-section-group')
+                ? questionContainer.querySelectorAll('.question-item')
+                : [questionContainer];
+            return Array.from(items)
+                .map(item => Number(item.dataset.questionNumber))
+                .filter(number => Number.isFinite(number) && number > 0);
+        }
+
+        function formatExamTitle(questionContainer) {
+            const typeLabel = questionContainer?.dataset.typeLabel || "Test";
+            const numbers = getCurrentPageQuestionNumbers(questionContainer);
+            if (!numbers.length) return typeLabel;
+            const from = Math.min(...numbers);
+            const to = Math.max(...numbers);
+            return from === to ? `${typeLabel} (${from})` : `${typeLabel} (${from}-${to})`;
+        }
+
+        function showQuestion(index) {
+            questions.forEach((q, i) => q.classList.toggle("hidden", i !== index));
+            document.getElementById("exam-title").textContent = formatExamTitle(questions[index]);
+            document.getElementById("page-label").textContent = `Page ${index + 1} of ${questions.length}`;
+            document.getElementById("prev").disabled = index === 0;
+            document.getElementById("next").disabled = index === questions.length - 1;
+        }
+
+        document.getElementById("prev").onclick = () => { if (current > 0) { current--; showQuestion(current); } };
+        document.getElementById("next").onclick = () => { if (current < questions.length - 1) { current++; showQuestion(current); } };
+        showQuestion(0);
+    </script>
+</body>
+</html>
