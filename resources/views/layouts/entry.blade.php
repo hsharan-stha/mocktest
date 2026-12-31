@@ -82,7 +82,7 @@
             let loggedInDevices = document.getElementById("loggedInDevices")
 
             if (loggedInDevices) {
-                loggedInDevices.innerText = `{{ __('home.slotInfo') }}`.replace('{0}', count).replace('{2}', 2 - count)
+                loggedInDevices.innerText = `{{ __('home.slotInfo') }}`.replace('{0}', count).replace('{2}', Math.max(0, 200 - count))
             }
         }
     </script>

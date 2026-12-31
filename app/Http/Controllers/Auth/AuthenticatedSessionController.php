@@ -35,11 +35,11 @@ class AuthenticatedSessionController extends Controller
             ->where('user_id', $user->id)
             ->get();
 
-        // If already 2 or more devices are logged in, block login
-        if ($activeSessions->count() >= 10) {
+        // If already 200 or more devices are logged in, block login
+        if ($activeSessions->count() >= 200) {
             Auth::logout(); // logout immediately
             return back()->withErrors([
-                'email' => 'Login limit reached. You are already logged in on 10 devices.',
+                'email' => 'Login limit reached. You are already logged in on 200 devices.',
             ]);
         }
 
