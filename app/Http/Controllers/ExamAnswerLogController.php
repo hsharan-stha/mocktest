@@ -60,10 +60,10 @@ class ExamAnswerLogController extends Controller
 
     private function lineDate(string $line): string
     {
-        if (preg_match('/\[(\d{4}-\d{2}-\d{2})/', $line, $match)) {
+        if (preg_match('/time=(\d{4}-\d{2}-\d{2})/', $line, $match)) {
             return $match[1];
         }
-        if (preg_match('/time=(\d{4}-\d{2}-\d{2})/', $line, $match)) {
+        if (preg_match('/\[(\d{4}-\d{2}-\d{2})/', $line, $match)) {
             return $match[1];
         }
 
@@ -72,10 +72,15 @@ class ExamAnswerLogController extends Controller
 
     private function lineMatchesExaminee(string $line, string $examinee): bool
     {
-        if (preg_match('/examinee=(.*?) \|/', $line, $match)) {
-            return mb_stripos($match[1], $examinee) !== false;
+        if (!preg_match('/examinee=(.*?) \|/', $line, $match)) {
+            return false;
         }
 
-        return mb_stripos($line, $examinee) !== false;
+        return $this->normalizeName($match[1]) === $this->normalizeName($examinee);
+    }
+
+    private function normalizeName(string $name): string
+    {
+        return mb_strtolower(trim(preg_replace('/\s+/', ' ', $name)));
     }
 }

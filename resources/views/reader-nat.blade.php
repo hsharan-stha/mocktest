@@ -504,6 +504,71 @@
             gap: 15px;
             flex-wrap: wrap;
         }
+
+        .result-type-table {
+            width: 100%;
+            max-width: 720px;
+            margin: 24px auto 0;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .result-type-table th,
+        .result-type-table td {
+            border: 1px solid #d0d7de;
+            padding: 12px 14px;
+            font-size: 18px;
+        }
+
+        .result-type-table th {
+            background: #f3f6fb;
+            color: #0066cc;
+        }
+
+        .result-type-table td.num,
+        .result-type-table th.num {
+            text-align: center;
+            width: 140px;
+        }
+
+        .result-type-table tfoot td {
+            font-weight: bold;
+            background: #f9f9f9;
+        }
+
+        .result-total-line {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        @media print {
+            body,
+            .exam-layout,
+            .exam-main,
+            #result,
+            .result-container {
+                background: #fff !important;
+                overflow: visible !important;
+                height: auto !important;
+                min-height: 0 !important;
+                box-shadow: none !important;
+            }
+
+            .exam-header,
+            #quiz,
+            .navigation-section,
+            .result-actions,
+            #examineeModal,
+            #imageDialog {
+                display: none !important;
+            }
+
+            #result {
+                display: block !important;
+            }
+        }
         
         /* Incorrect Answers Section */
         .incorrect-answers-section {
@@ -1208,35 +1273,38 @@
 
         <!-- Result Section -->
         <div id="result" class="hidden">
-            <div class="result-container">
+            <div class="result-container" id="result-print-area">
                 <div class="result-header">
                     <div class="result-title">Test Completed</div>
                 </div>
                 <div class="result-score" id="result-score">0%</div>
-                <div class="result-stats">
-                    <div class="stat-box">
-                        <div class="stat-value" id="stat-total">0</div>
-                        <div class="stat-label">Total Questions</div>
-                    </div>
-                    <div class="stat-box stat-correct">
-                        <div class="stat-value" id="stat-correct">0</div>
-                        <div class="stat-label">Correct</div>
-                    </div>
-                    <div class="stat-box stat-incorrect">
-                        <div class="stat-value" id="stat-incorrect">0</div>
-                        <div class="stat-label">Incorrect</div>
-                    </div>
+                <table class="result-type-table">
+                    <thead>
+                        <tr>
+                            <th>Question Type</th>
+                            <th class="num">Correct</th>
+                            <th class="num">Incorrect</th>
+                        </tr>
+                    </thead>
+                    <tbody id="result-type-rows"></tbody>
+                    <tfoot>
+                        <tr>
+                            <td>Total</td>
+                            <td class="num" id="stat-correct">0</td>
+                            <td class="num" id="stat-incorrect">0</td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <div class="result-total-line">
+                    Total Correct: <span id="stat-correct-text">0</span>
+                    &nbsp;|&nbsp;
+                    Total Incorrect: <span id="stat-incorrect-text">0</span>
+                    &nbsp;|&nbsp;
+                    Percent: <span id="stat-percent-text">0%</span>
                 </div>
-                
-                <!-- Incorrect Answers Section -->
-                <div class="incorrect-answers-section" id="incorrect-answers-section" style="display: none;">
-                    <div class="incorrect-answers-title">Review Incorrect Answers</div>
-                    <div id="incorrect-answers-list"></div>
-                </div>
-                
                 <div class="result-actions">
-                    <a href="{{ route('library.index') }}" class="nav-button btn-next">Back to Library</a>
-                    <a href="{{ route('reader.read', ['book_id' => $book_id]) }}" class="nav-button btn-submit">Retake Test</a>
+                    <button type="button" class="nav-button btn-next" id="btn-print-result">Print</button>
+                    <a href="{{ route('library.index') }}" class="nav-button btn-submit" id="btn-result-ok">OK</a>
                 </div>
             </div>
         </div>
@@ -1722,131 +1790,55 @@ document.addEventListener("DOMContentLoaded", function () {
         document.querySelector("#quiz").classList.add("hidden");
         document.querySelector(".navigation-section").classList.add("hidden");
         timerEl.classList.add("hidden");
+        document.getElementById("exam-title").textContent = "Test Completed";
         
         // Show result
         resultEl.classList.remove("hidden");
         
-        const percentage = (score / totalQuestions * 100).toFixed(1);
+        const percentage = totalQuestions ? (score / totalQuestions * 100).toFixed(1) : "0.0";
         const incorrect = totalQuestions - score;
-        
-        document.getElementById("result-score").textContent = percentage + "%";
-        document.getElementById("stat-total").textContent = totalQuestions;
-        document.getElementById("stat-correct").textContent = score;
-        document.getElementById("stat-incorrect").textContent = incorrect;
-        
-        // Collect incorrect answers
-        const incorrectAnswers = [];
+        const typeStats = [];
+        const typeIndex = {};
+
         allQuestionItems.forEach((q, index) => {
-            const correctAnswer = q.dataset.correct;
-            const userAnswer = answers[index];
-            const questionImage = q.querySelector('.question-media .question-image');
-            const questionAudio = q.querySelector('.question-audio-container audio');
-            const imageSrc = questionImage && questionImage.style.display !== 'none'
-                ? (questionImage.currentSrc || questionImage.getAttribute('src') || '')
-                : '';
-            const audioSource = questionAudio ? questionAudio.querySelector('source') : null;
-            const audioSrc = questionAudio
-                ? (audioSource?.getAttribute('src') || questionAudio.currentSrc || questionAudio.getAttribute('src') || '')
-                : '';
-            
-            // Check if answer is incorrect or not answered
-            if (!userAnswer || userAnswer !== correctAnswer) {
-                const userAnswerText = userAnswer ? getOptionText(q, userAnswer) : 'Unanswered';
-                const correctAnswerText = getOptionText(q, correctAnswer);
-                const userAnswerLabel = userAnswer ? getOptionLabel(userAnswer) : 'N/A';
-                const correctAnswerLabel = getOptionLabel(correctAnswer);
-                
-                incorrectAnswers.push({
-                    prompt: q.querySelector('.question-prompt'),
-                    imageSrc: imageSrc,
-                    audioSrc: audioSrc,
-                    userAnswer: userAnswer || '0',
-                    userAnswerText: userAnswerText,
-                    userAnswerLabel: userAnswerLabel,
-                    correctAnswer: correctAnswer,
-                    correctAnswerText: correctAnswerText,
-                    correctAnswerLabel: correctAnswerLabel
-                });
+            const questionContainer = q.closest('.quiz-question');
+            const typeId = questionContainer ? questionContainer.dataset.type : 'unknown';
+            const typeLabel = questionContainer ? (questionContainer.dataset.typeLabel || 'Question Type') : 'Question Type';
+            if (typeIndex[typeId] === undefined) {
+                typeIndex[typeId] = typeStats.length;
+                typeStats.push({ label: typeLabel, correct: 0, incorrect: 0 });
+            }
+
+            const correctAnswer = String(q.dataset.correct || '').trim();
+            const userAnswer = answers[index] ? String(answers[index]).trim() : null;
+            if (userAnswer && userAnswer === correctAnswer) {
+                typeStats[typeIndex[typeId]].correct++;
+            } else {
+                typeStats[typeIndex[typeId]].incorrect++;
             }
         });
+
+        const typeRows = document.getElementById("result-type-rows");
+        typeRows.innerHTML = typeStats.map(stat => `
+            <tr>
+                <td>${escapeHtml(stat.label)}</td>
+                <td class="num">${stat.correct}</td>
+                <td class="num">${stat.incorrect}</td>
+            </tr>
+        `).join("");
         
-        // Display incorrect answers
-        console.log('Incorrect answers found:', incorrectAnswers.length);
-        displayIncorrectAnswers(incorrectAnswers);
+        document.getElementById("result-score").textContent = percentage + "%";
+        document.getElementById("stat-correct").textContent = score;
+        document.getElementById("stat-incorrect").textContent = incorrect;
+        document.getElementById("stat-correct-text").textContent = score;
+        document.getElementById("stat-incorrect-text").textContent = incorrect;
+        document.getElementById("stat-percent-text").textContent = percentage + "%";
         
         // Clear localStorage
         localStorage.removeItem("currentQ");
         localStorage.removeItem("score");
         localStorage.removeItem("quizStartTime");
         localStorage.removeItem("answers");
-    }
-    
-    function displayIncorrectAnswers(incorrectAnswers) {
-        const section = document.getElementById("incorrect-answers-section");
-        const list = document.getElementById("incorrect-answers-list");
-        
-        if (!section || !list) {
-            console.error('Incorrect answers section elements not found');
-            return;
-        }
-        
-        // Clear previous content
-        list.innerHTML = '';
-        
-        if (incorrectAnswers.length === 0) {
-            // Show message if all answers are correct
-            section.style.display = 'block';
-            list.innerHTML = `
-                <div class="no-incorrect">
-                    <p style="font-size: 20px; color: #28a745; font-weight: bold; margin-bottom: 10px;">Perfect Score!</p>
-                    <p>You answered every question correctly. Great work!</p>
-                </div>
-            `;
-            return;
-        }
-        
-        // Show section and display incorrect answers
-        section.style.display = 'block';
-        
-        incorrectAnswers.forEach(item => {
-            const answerItem = document.createElement('div');
-            answerItem.className = 'incorrect-answer-item';
-            const mediaHtml = (item.imageSrc || item.audioSrc) ? `
-                <div class="question-media incorrect-question-media">
-                    ${item.imageSrc ? `
-                        <div class="question-image-container">
-                            <img src="${escapeHtml(item.imageSrc)}" alt="Question image"class="question-image">
-                        </div>
-                    ` : ''}
-                    ${item.audioSrc ? `
-                        <div class="question-audio-container">
-                            <audio hidden preload="none" src="${escapeHtml(item.audioSrc)}"></audio>
-                        </div>
-                    ` : ''}
-                </div>
-            ` : '';
-            answerItem.innerHTML = `
-                ${mediaHtml}
-                <div class="answer-comparison">
-                    <div class="answer-box your-answer-box">
-                        <div class="answer-label your-answer-label">Your Answer</div>
-                        <div class="answer-value">
-                            <strong>${item.userAnswerLabel}.</strong> ${item.userAnswer === '0' ? escapeHtml(item.userAnswerText) : item.userAnswerText}
-                        </div>
-                    </div>
-                    <div class="answer-box correct-answer-box">
-                        <div class="answer-label correct-answer-label">Correct Answer</div>
-                        <div class="answer-value">
-                            <strong>${item.correctAnswerLabel}.</strong> ${item.correctAnswerText}
-                        </div>
-                    </div>
-                </div>
-            `;
-            // Reuse the displayed markup without parsing the question as HTML again.
-            if (item.prompt) answerItem.prepend(item.prompt.cloneNode(true));
-            list.appendChild(answerItem);
-            setupListeningPlayers(answerItem);
-        });
     }
     
     // Helper function to escape HTML to prevent XSS
@@ -2040,6 +2032,10 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     window.submitExam = submitExam;
+
+    document.getElementById("btn-print-result")?.addEventListener("click", function () {
+        window.print();
+    });
 
     document.getElementById('examineeForm').addEventListener('submit', async function(event) {
         event.preventDefault();

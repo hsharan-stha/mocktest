@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Test Completed Preview</title>
+    <style>
+        body { margin: 0; font-family: sans-serif; background: #f5f5f5; color: #333; }
+        .exam-header { background: #fff; border-bottom: 3px solid #0066cc; padding: 12px 18px; }
+        .exam-title { font-size: 26px; font-weight: bold; color: #0066cc; }
+        .result-container { background: #fff; padding: 40px; text-align: center; }
+        .result-title { font-size: 32px; font-weight: bold; color: #0066cc; }
+        .result-score { font-size: 72px; font-weight: bold; color: #0066cc; margin: 20px 0; }
+        .result-type-table { width: 100%; max-width: 720px; margin: 24px auto 0; border-collapse: collapse; text-align: left; }
+        .result-type-table th, .result-type-table td { border: 1px solid #d0d7de; padding: 12px 14px; font-size: 18px; }
+        .result-type-table th { background: #f3f6fb; color: #0066cc; }
+        .result-type-table td.num, .result-type-table th.num { text-align: center; width: 140px; }
+        .result-type-table tfoot td { font-weight: bold; background: #f9f9f9; }
+        .result-total-line { margin-top: 20px; font-size: 20px; font-weight: bold; }
+        .result-actions { margin-top: 40px; display: flex; justify-content: center; gap: 15px; }
+        .nav-button { padding: 12px 24px; border: 0; border-radius: 4px; color: #fff; text-decoration: none; font-size: 18px; cursor: pointer; }
+        .btn-next { background: #0066cc; }
+        .btn-submit { background: #28a745; }
+        .hidden { display: none; }
+        @media print {
+            .exam-header, .result-actions, #quiz { display: none !important; }
+            body, .result-container { background: #fff !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="exam-header"><div class="exam-title" id="exam-title">Q5 Listening (20-24)</div></div>
+    <div id="quiz">
+        <div class="quiz-question" data-type="1" data-type-label="Q5 Vocabulary">
+            <div class="question-item" data-correct="1"></div>
+            <div class="question-item" data-correct="2"></div>
+            <div class="question-item" data-correct="3"></div>
+            <div class="question-item" data-correct="4"></div>
+        </div>
+        <div class="quiz-question" data-type="2" data-type-label="Q5 Reading">
+            <div class="question-item" data-correct="1"></div>
+            <div class="question-item" data-correct="2"></div>
+            <div class="question-item" data-correct="3"></div>
+        </div>
+        <div class="quiz-question" data-type="3" data-type-label="Q5 Listening">
+            <div class="question-item" data-correct="1"></div>
+            <div class="question-item" data-correct="2"></div>
+            <div class="question-item" data-correct="3"></div>
+            <div class="question-item" data-correct="4"></div>
+            <div class="question-item" data-correct="1"></div>
+        </div>
+        <button id="finish">Finish Test</button>
+    </div>
+    <div id="result" class="hidden">
+        <div class="result-container" id="result-print-area">
+            <div class="result-title">Test Completed</div>
+            <div class="result-score" id="result-score">0%</div>
+            <table class="result-type-table">
+                <thead>
+                    <tr>
+                        <th>Question Type</th>
+                        <th class="num">Correct</th>
+                        <th class="num">Incorrect</th>
+                    </tr>
+                </thead>
+                <tbody id="result-type-rows"></tbody>
+                <tfoot>
+                    <tr>
+                        <td>Total</td>
+                        <td class="num" id="stat-correct">0</td>
+                        <td class="num" id="stat-incorrect">0</td>
+                    </tr>
+                </tfoot>
+            </table>
+            <div class="result-total-line">
+                Total Correct: <span id="stat-correct-text">0</span>
+                &nbsp;|&nbsp;
+                Total Incorrect: <span id="stat-incorrect-text">0</span>
+                &nbsp;|&nbsp;
+                Percent: <span id="stat-percent-text">0%</span>
+            </div>
+            <div class="result-actions">
+                <button type="button" class="nav-button btn-next" id="btn-print-result">Print</button>
+                <a href="#ok" class="nav-button btn-submit" id="btn-result-ok">OK</a>
+            </div>
+        </div>
+    </div>
+    <script>
+        const answers = {0:'1',1:'2',2:'1',3:'4',4:'1',5:'3',6:'3',7:'1',8:'2',9:'3',10:'4',11:'1'};
+        const allQuestionItems = Array.from(document.querySelectorAll('.question-item'));
+        const totalQuestions = allQuestionItems.length;
+        let score = 0;
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showResult() {
+            document.getElementById('quiz').classList.add('hidden');
+            document.getElementById('exam-title').textContent = 'Test Completed';
+            document.getElementById('result').classList.remove('hidden');
+
+            const percentage = totalQuestions ? (score / totalQuestions * 100).toFixed(1) : '0.0';
+            const incorrect = totalQuestions - score;
+            const typeStats = [];
+            const typeIndex = {};
+
+            allQuestionItems.forEach((q, index) => {
+                const questionContainer = q.closest('.quiz-question');
+                const typeId = questionContainer ? questionContainer.dataset.type : 'unknown';
+                const typeLabel = questionContainer ? (questionContainer.dataset.typeLabel || 'Question Type') : 'Question Type';
+                if (typeIndex[typeId] === undefined) {
+                    typeIndex[typeId] = typeStats.length;
+                    typeStats.push({ label: typeLabel, correct: 0, incorrect: 0 });
+                }
+                const correctAnswer = String(q.dataset.correct || '').trim();
+                const userAnswer = answers[index] ? String(answers[index]).trim() : null;
+                if (userAnswer && userAnswer === correctAnswer) {
+                    typeStats[typeIndex[typeId]].correct++;
+                } else {
+                    typeStats[typeIndex[typeId]].incorrect++;
+                }
+            });
+
+            document.getElementById('result-type-rows').innerHTML = typeStats.map(stat => `
+                <tr>
+                    <td>${escapeHtml(stat.label)}</td>
+                    <td class="num">${stat.correct}</td>
+                    <td class="num">${stat.incorrect}</td>
+                </tr>
+            `).join('');
+            document.getElementById('result-score').textContent = percentage + '%';
+            document.getElementById('stat-correct').textContent = score;
+            document.getElementById('stat-incorrect').textContent = incorrect;
+            document.getElementById('stat-correct-text').textContent = score;
+            document.getElementById('stat-incorrect-text').textContent = incorrect;
+            document.getElementById('stat-percent-text').textContent = percentage + '%';
+        }
+
+        document.getElementById('finish').onclick = () => {
+            score = 0;
+            allQuestionItems.forEach((q, index) => {
+                if (answers[index] && String(answers[index]) === String(q.dataset.correct)) score++;
+            });
+            showResult();
+        };
+        document.getElementById('btn-print-result').onclick = () => {
+            window.printPreviewOpened = true;
+        };
+        document.getElementById('btn-result-ok').onclick = (event) => {
+            event.preventDefault();
+            document.body.dataset.okClicked = '1';
+        };
+    </script>
+</body>
+</html>

@@ -11,7 +11,7 @@
                 <form method="GET" action="{{ route('exam-answer-logs.index') }}" class="flex flex-wrap gap-4">
                     <div class="flex-1 min-w-[200px]">
                         <input type="text" name="examinee" value="{{ $examinee }}"
-                               placeholder="Search by examinee..."
+                               placeholder="Exact examinee name..."
                                class="w-full px-4 py-2 border border-gray-300 rounded-md">
                     </div>
                     <div>
