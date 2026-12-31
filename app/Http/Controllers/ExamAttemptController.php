@@ -31,9 +31,23 @@ class ExamAttemptController extends Controller
             });
         }
 
-        $examAttempts = $query->paginate(20);
+        $filterDate = now()->toDateString();
+        if ($request->has('date')) {
+            $requestedDate = (string) $request->input('date');
+            if ($requestedDate === '') {
+                $filterDate = '';
+            } elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $requestedDate)) {
+                $filterDate = $requestedDate;
+            }
+        }
 
-        return view('exam-attempts.index', compact('examAttempts'));
+        if ($filterDate) {
+            $query->whereDate('started_at', $filterDate);
+        }
+
+        $examAttempts = $query->paginate(20)->withQueryString();
+
+        return view('exam-attempts.index', compact('examAttempts', 'filterDate'));
     }
 
     public function bulkDestroy(Request $request)

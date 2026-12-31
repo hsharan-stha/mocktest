@@ -49,6 +49,11 @@
                         </select>
                     </div>
                     <div>
+                        <input type="date" name="date" value="{{ $filterDate }}"
+                               class="px-4 py-2 border border-gray-300 rounded-md"
+                               aria-label="Filter by date">
+                    </div>
+                    <div>
                         <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">
                             Filter
                         </button>

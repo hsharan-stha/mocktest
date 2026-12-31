@@ -47,6 +47,7 @@ Route::middleware(['auth', 'verified', 'role:3'])->group(function () {
     Route::get('/reader/{book_id}/reading', [ReaderController::class, "index"])->name('reader.read');
     Route::post('/reader/session/save', [ReaderController::class, 'saveSession']);
     Route::post('/exam/start', [ReaderController::class, 'startExam'])->name('exam.start');
+    Route::post('/exam/answer-log', [ReaderController::class, 'logAnswer'])->name('exam.answer-log');
     Route::post('/exam/submit', [ReaderController::class, 'submitExam'])->name('exam.submit');
 
     Route::post('/folder/store', [FolderController::class, 'store'])->name('folder.store');
@@ -83,6 +84,7 @@ Route::middleware(['auth', 'verified', 'role:1,2'])->group(function () {
     
     Route::resource('exam-attempts', \App\Http\Controllers\ExamAttemptController::class);
     Route::get('/exam-attempts/{examAttempt}/details', [\App\Http\Controllers\ExamAttemptController::class, 'show'])->name('exam-attempts.show');
+    Route::get('/exam-answer-logs', [\App\Http\Controllers\ExamAnswerLogController::class, 'index'])->name('exam-answer-logs.index');
 });
 
 Route::middleware(['auth', 'verified', 'role:1'])->group(function () {

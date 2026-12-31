@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timeout order</title>
+<style>
+body { margin: 0; font-family: sans-serif; background: #f5f5f5; color: #333; }
+.wrap { max-width: 720px; margin: 24px auto; background: #fff; padding: 24px; }
+.hidden { display: none; }
+#log { white-space: pre-wrap; background: #f8fafc; padding: 12px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="status">Ready</div>
+  <div id="quiz"></div>
+  <div id="result" class="hidden">Submitted</div>
+  <div id="log"></div>
+</div>
+<script>
+const params = new URLSearchParams(location.search);
+const typeCount = Number(params.get('types') || 4);
+const typeNames = ['Vocabulary', 'Reading', 'Grammar', 'Listening', 'Kanji'];
+const quiz = document.getElementById('quiz');
+for (let type = 1; type <= typeCount; type++) {
+  for (let page = 1; page <= 2; page++) {
+    const el = document.createElement('div');
+    el.className = 'quiz-question' + (type === 1 && page === 1 ? '' : ' hidden');
+    el.dataset.type = String(type);
+    el.dataset.timer = '1';
+    el.textContent = (typeNames[type - 1] || ('Type ' + type)) + ' page ' + page;
+    quiz.appendChild(el);
+  }
+}
+
+const questions = document.querySelectorAll('.quiz-question');
+const logEl = document.getElementById('log');
+const statusEl = document.getElementById('status');
+let current = 0;
+let examStarted = true;
+let examSubmitted = false;
+let currentQuestionTypeId = null;
+const questionTypeTimers = {};
+const questionTypeStartTimes = {};
+const events = [];
+
+questions.forEach(q => {
+  const typeId = q.dataset.type;
+  if (!questionTypeTimers[typeId]) questionTypeTimers[typeId] = 900;
+});
+
+function log(message) {
+  events.push(message);
+  logEl.textContent = events.join('\n');
+}
+
+function showQuestion(index) {
+  const questionType = questions[index] ? questions[index].dataset.type : null;
+  questions.forEach((q, i) => q.classList.toggle('hidden', i !== index));
+  if (questions[index] && currentQuestionTypeId !== questionType) {
+    currentQuestionTypeId = questionType;
+    questionTypeStartTimes[questionType] = Date.now();
+  }
+  statusEl.textContent = questions[index].textContent;
+  log('show ' + questions[index].textContent);
+}
+
+function findFirstIndexOfNextType(fromIndex) {
+  const currentType = questions[fromIndex] ? questions[fromIndex].dataset.type : null;
+  for (let i = fromIndex + 1; i < questions.length; i++) {
+    if (questions[i].dataset.type != currentType) return i;
+  }
+  return -1;
+}
+
+function submitExam() {
+  examSubmitted = true;
+  document.getElementById('result').classList.remove('hidden');
+  statusEl.textContent = 'Submitted';
+  log('submit');
+}
+
+function handleQuestionTypeTimeout() {
+  if (examSubmitted) return;
+  const nextIndex = findFirstIndexOfNextType(current);
+  if (nextIndex >= 0) {
+    current = nextIndex;
+    showQuestion(current);
+    return;
+  }
+  submitExam();
+}
+
+function updateTimer() {
+  if (!examStarted || examSubmitted) return;
+  const typeId = questions[current].dataset.type;
+  const remaining = questionTypeTimers[typeId] - (Date.now() - questionTypeStartTimes[typeId]);
+  if (remaining <= 0) {
+    log('timeout ' + questions[current].textContent);
+    handleQuestionTypeTimeout();
+  }
+}
+
+showQuestion(0);
+const timer = setInterval(updateTimer, 150);
+window.__preview = function() {
+  const timeouts = events.filter(e => e.startsWith('timeout'));
+  const shows = events.filter(e => e.startsWith('show'));
+  return {
+    typeCount,
+    events,
+    examSubmitted,
+    current,
+    status: statusEl.textContent,
+    timeoutCount: timeouts.length,
+    advancedInOrder: shows.length === typeCount && events[events.length - 1] === 'submit'
+  };
+};
+setTimeout(() => clearInterval(timer), 12000);
+</script>
+</body>
+</html>

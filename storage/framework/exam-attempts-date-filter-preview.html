@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Attempts</title>
+<style>
+body { margin: 0; font-family: sans-serif; background: #f3f4f6; }
+.wrap { max-width: 1100px; margin: 24px auto; }
+.card { background: #fff; padding: 24px; border-radius: 8px; margin-bottom: 16px; }
+form { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+input, select, button, a.btn { padding: 8px 16px; border: 1px solid #d1d5db; border-radius: 6px; }
+button { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+a.btn { background: #6b7280; color: #fff; text-decoration: none; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: 12px; border-top: 1px solid #e5e7eb; text-align: left; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2>Exam Attempts</h2>
+  <div class="card">
+    <form method="GET" id="filterForm">
+      <input type="text" name="search" placeholder="Search by name or email...">
+      <select name="book_id"><option value="">All Books</option></select>
+      <input type="date" name="date" id="dateFilter" aria-label="Filter by date">
+      <button type="submit">Filter</button>
+      <a class="btn" href="?">Clear</a>
+    </form>
+  </div>
+  <table>
+    <thead><tr><th>ID</th><th>Examinee Name</th><th>Started At</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+<script>
+const today = '2026-12-31';
+const params = new URLSearchParams(location.search);
+const selectedDate = params.has('date') ? params.get('date') : today;
+document.getElementById('dateFilter').value = selectedDate;
+const attempts = [
+  { id: 11, name: 'Today examinee', started: '2026-12-31 10:15' },
+  { id: 10, name: 'Yesterday examinee', started: '2026-12-30 18:40' },
+  { id: 9, name: 'Today second', started: '2026-12-31 08:02' }
+];
+const visible = selectedDate ? attempts.filter(item => item.started.startsWith(selectedDate)) : attempts;
+document.getElementById('rows').innerHTML = visible.map(item => `<tr><td>#${item.id}</td><td>${item.name}</td><td>${item.started}</td></tr>`).join('') || '<tr><td colspan="3">No exam attempts found.</td></tr>';
+window.__preview = function() {
+  return {
+    selectedDate: document.getElementById('dateFilter').value,
+    visibleIds: visible.map(item => item.id),
+    visibleCount: visible.length
+  };
+};
+</script>
+</body>
+</html>

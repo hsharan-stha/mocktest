@@ -11,6 +11,7 @@ use App\Models\ExamAttempt;
 use App\Models\ExamAnswer;
 use DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
 
 
@@ -420,10 +421,76 @@ public function index(Request $request, $book_id)
             'started_at' => now(),
         ]);
 
+        $this->writeExamAnswerLog([
+            'event' => 'exam_started',
+            'name' => Auth::user()->name,
+            'examinee_name' => $examAttempt->examinee_name,
+            'selected_answer' => '-',
+            'question_number' => '-',
+            'exam_attempt_id' => $examAttempt->id,
+            'time' => now()->format('Y-m-d H:i:s'),
+        ]);
+
         return response()->json([
             'success' => true,
             'exam_attempt_id' => $examAttempt->id,
         ]);
+    }
+
+    public function logAnswer(Request $request)
+    {
+        $validated = $request->validate([
+            'exam_attempt_id' => 'required|exists:exam_attempts,id',
+            'question_number' => 'nullable|integer',
+            'page_id' => 'nullable|integer',
+            'selected_answer' => 'required|string|max:50',
+            'selected_answer_text' => 'nullable|string|max:500',
+        ]);
+
+        $examAttempt = ExamAttempt::where('id', $validated['exam_attempt_id'])
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
+
+        $selectedAnswer = trim($validated['selected_answer']);
+        $selectedText = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($validated['selected_answer_text'] ?? ''))));
+        if ($selectedText !== '') {
+            $selectedAnswer .= ' (' . $selectedText . ')';
+        }
+
+        $this->writeExamAnswerLog([
+            'event' => 'answer_selected',
+            'name' => Auth::user()->name,
+            'examinee_name' => $examAttempt->examinee_name,
+            'selected_answer' => $selectedAnswer,
+            'question_number' => $validated['question_number'] ?? '-',
+            'page_id' => $validated['page_id'] ?? '-',
+            'exam_attempt_id' => $examAttempt->id,
+            'time' => now()->format('Y-m-d H:i:s'),
+        ]);
+
+        return response()->json(['success' => true]);
+    }
+
+    private function writeExamAnswerLog(array $context): void
+    {
+        $line = sprintf(
+            'name=%s | examinee=%s | selected_answer=%s | question=%s | time=%s | attempt=%s | event=%s',
+            $this->logValue($context['name'] ?? ''),
+            $this->logValue($context['examinee_name'] ?? ''),
+            $this->logValue($context['selected_answer'] ?? ''),
+            $this->logValue($context['question_number'] ?? ''),
+            $this->logValue($context['time'] ?? now()->format('Y-m-d H:i:s')),
+            $this->logValue($context['exam_attempt_id'] ?? ''),
+            $this->logValue($context['event'] ?? 'answer_selected')
+        );
+
+        Log::info($line, $context);
+        Log::channel('exam_answers')->info($line, $context);
+    }
+
+    private function logValue($value): string
+    {
+        return trim(str_replace(["\r", "\n", '|'], [' ', ' ', '/'], (string) $value));
     }
 
     public function submitExam(Request $request)
@@ -473,6 +540,16 @@ public function index(Request $request, $book_id)
                 'option3' => $answerData['option3'] ?? null,
                 'option4' => $answerData['option4'] ?? null,
                 'question_number' => $answerData['question_number'] ?? null,
+            ]);
+
+            $this->writeExamAnswerLog([
+                'event' => 'exam_submitted',
+                'name' => Auth::user()->name,
+                'examinee_name' => $examAttempt->examinee_name,
+                'selected_answer' => $selectedAnswer ?: '-',
+                'question_number' => $answerData['question_number'] ?? '-',
+                'exam_attempt_id' => $examAttempt->id,
+                'time' => now()->format('Y-m-d H:i:s'),
             ]);
         }
 

@@ -1425,8 +1425,8 @@ document.addEventListener("DOMContentLoaded", function () {
             const remaining = questionTypeTimers[typeId] - elapsed;
             
             if (remaining <= 0) {
-                // Timer expired for this question type
-                submitExam(true);
+                // Timer expired for this question type: continue in type order.
+                handleQuestionTypeTimeout();
                 return;
             }
             
@@ -1438,7 +1438,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const remaining = totalTime - elapsed;
             
             if (remaining <= 0) {
-                submitExam(true);
+                handleQuestionTypeTimeout();
                 return;
             }
             
@@ -1447,6 +1447,40 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
     
+    function findFirstIndexOfNextType(fromIndex) {
+        const currentType = questions[fromIndex] ? questions[fromIndex].dataset.type : null;
+        for (let i = fromIndex + 1; i < questions.length; i++) {
+            if (questions[i].dataset.type != currentType) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    function pauseExamAudio() {
+        document.querySelectorAll('.question-audio-container audio').forEach(audio => {
+            if (!audio.paused) {
+                audio.pause();
+            }
+        });
+    }
+
+    function handleQuestionTypeTimeout() {
+        if (examSubmitted) {
+            return;
+        }
+
+        pauseExamAudio();
+        const nextIndex = findFirstIndexOfNextType(current);
+        if (nextIndex >= 0) {
+            current = nextIndex;
+            showQuestion(current);
+            return;
+        }
+
+        submitExam(true);
+    }
+
     function updateQuestionIndicator(index) {
         // Show current page number and total pages (question containers)
         const totalPages = questions.length;
@@ -1524,6 +1558,33 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             });
         }
+
+        logSelectedAnswer(questionIndex, value, questionItem);
+    }
+
+    function logSelectedAnswer(questionIndex, value, questionItem) {
+        if (!examAttemptId) {
+            return;
+        }
+
+        const selectedOption = questionItem ? questionItem.querySelector(`[data-value="${value}"] .option-text`) : null;
+        const selectedText = selectedOption ? selectedOption.textContent.trim().slice(0, 500) : '';
+
+        fetch("{{ route('exam.answer-log') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            },
+            body: JSON.stringify({
+                exam_attempt_id: examAttemptId,
+                question_number: questionItem ? Number(questionItem.dataset.questionNumber) || null : null,
+                page_id: questionItem ? Number(questionItem.dataset.id) || null : null,
+                selected_answer: String(value),
+                selected_answer_text: selectedText
+            })
+        }).catch(() => {});
     }
     
     function previousQuestion() {
