@@ -455,6 +455,13 @@
             color: #0066cc;
             margin-bottom: 10px;
         }
+
+        .result-examinee {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+            margin-top: 8px;
+        }
         
         .result-score {
             font-size: 72px;
@@ -885,6 +892,10 @@
                 font-size: 24px;
             }
 
+            .result-examinee {
+                font-size: 18px;
+            }
+
             .result-score {
                 font-size: 48px;
             }
@@ -1276,6 +1287,7 @@
             <div class="result-container" id="result-print-area">
                 <div class="result-header">
                     <div class="result-title">Test Completed</div>
+                    <div class="result-examinee" id="result-examinee-name"></div>
                 </div>
                 <div class="result-score" id="result-score">0%</div>
                 <table class="result-type-table">
@@ -1791,6 +1803,8 @@ document.addEventListener("DOMContentLoaded", function () {
         document.querySelector(".navigation-section").classList.add("hidden");
         timerEl.classList.add("hidden");
         document.getElementById("exam-title").textContent = "Test Completed";
+        const examineeName = (document.getElementById("examinee_name")?.value || "").trim();
+        document.getElementById("result-examinee-name").textContent = examineeName ? `Examinee: ${examineeName}` : "";
         
         // Show result
         resultEl.classList.remove("hidden");

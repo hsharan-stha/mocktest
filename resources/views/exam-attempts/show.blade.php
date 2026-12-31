@@ -140,6 +140,48 @@
                 </div>
             </div>
 
+            <!-- Marks by Question Type -->
+            <div class="print-avoid-break bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg p-6 mb-6">
+                <h3 class="text-lg font-bold mb-4 text-gray-900 dark:text-gray-100">Marks by Question Type</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full table-auto text-gray-900 dark:text-gray-100">
+                        <thead>
+                            <tr class="bg-gray-100 dark:bg-gray-700">
+                                <th class="px-4 py-3 text-left">Question Type</th>
+                                <th class="px-4 py-3 text-center">Correct</th>
+                                <th class="px-4 py-3 text-center">Incorrect</th>
+                                <th class="px-4 py-3 text-center">Total</th>
+                                <th class="px-4 py-3 text-center">Percent</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($typeMarks as $mark)
+                                <tr class="border-t">
+                                    <td class="px-4 py-3">{{ $mark['name'] }}</td>
+                                    <td class="px-4 py-3 text-center font-bold text-green-600 dark:text-green-400">{{ $mark['correct'] }}</td>
+                                    <td class="px-4 py-3 text-center font-bold text-red-600 dark:text-red-400">{{ $mark['incorrect'] }}</td>
+                                    <td class="px-4 py-3 text-center">{{ $mark['total'] }}</td>
+                                    <td class="px-4 py-3 text-center">{{ number_format($mark['percentage'], 2) }}%</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="px-4 py-6 text-center text-gray-500">No marks found.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                        <tfoot>
+                            <tr class="border-t bg-gray-50 dark:bg-gray-700 font-bold">
+                                <td class="px-4 py-3">Total</td>
+                                <td class="px-4 py-3 text-center">{{ $examAttempt->correct_answers }}</td>
+                                <td class="px-4 py-3 text-center">{{ $examAttempt->incorrect_answers }}</td>
+                                <td class="px-4 py-3 text-center">{{ $examAttempt->total_questions }}</td>
+                                <td class="px-4 py-3 text-center">{{ number_format($examAttempt->score_percentage, 2) }}%</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
             <!-- Answers by Question Type -->
             @foreach($answersByType as $typeId => $answers)
                 @php
@@ -148,7 +190,7 @@
                     $typeCorrect = $answers->where('is_correct', true)->count();
                     $typeTotal = $answers->count();
                 @endphp
-                <div class="bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg p-6 mb-6">
+                <div class="no-print bg-white dark:bg-gray-800 shadow overflow-hidden sm:rounded-lg p-6 mb-6">
                     <h3 class="text-lg font-bold mb-4 text-gray-900 dark:text-gray-100">
                         {{ $typeName }} 
                         <span class="text-sm font-normal text-gray-500">

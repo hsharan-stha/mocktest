@@ -9,6 +9,7 @@
         .exam-title { font-size: 26px; font-weight: bold; color: #0066cc; }
         .result-container { background: #fff; padding: 40px; text-align: center; }
         .result-title { font-size: 32px; font-weight: bold; color: #0066cc; }
+        .result-examinee { font-size: 22px; font-weight: bold; color: #333; margin-top: 8px; }
         .result-score { font-size: 72px; font-weight: bold; color: #0066cc; margin: 20px 0; }
         .result-type-table { width: 100%; max-width: 720px; margin: 24px auto 0; border-collapse: collapse; text-align: left; }
         .result-type-table th, .result-type-table td { border: 1px solid #d0d7de; padding: 12px 14px; font-size: 18px; }
@@ -29,6 +30,7 @@
 </head>
 <body>
     <div class="exam-header"><div class="exam-title" id="exam-title">Q5 Listening (20-24)</div></div>
+    <input type="hidden" id="examinee_name" value="hari sharan shrestha">
     <div id="quiz">
         <div class="quiz-question" data-type="1" data-type-label="Q5 Vocabulary">
             <div class="question-item" data-correct="1"></div>
@@ -53,6 +55,7 @@
     <div id="result" class="hidden">
         <div class="result-container" id="result-print-area">
             <div class="result-title">Test Completed</div>
+            <div class="result-examinee" id="result-examinee-name"></div>
             <div class="result-score" id="result-score">0%</div>
             <table class="result-type-table">
                 <thead>
@@ -99,6 +102,8 @@
         function showResult() {
             document.getElementById('quiz').classList.add('hidden');
             document.getElementById('exam-title').textContent = 'Test Completed';
+            const examineeName = (document.getElementById('examinee_name')?.value || '').trim();
+            document.getElementById('result-examinee-name').textContent = examineeName ? `Examinee: ${examineeName}` : '';
             document.getElementById('result').classList.remove('hidden');
 
             const percentage = totalQuestions ? (score / totalQuestions * 100).toFixed(1) : '0.0';

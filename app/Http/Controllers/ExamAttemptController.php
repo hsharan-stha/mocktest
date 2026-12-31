@@ -77,10 +77,25 @@ class ExamAttemptController extends Controller
     public function show(ExamAttempt $examAttempt)
     {
         $examAttempt->load(['user', 'book', 'answers.page', 'answers.questionType', 'answers.subSection']);
-        
-        // Group answers by question type
-        $answersByType = $examAttempt->answers->groupBy('question_type_id');
-        
-        return view('exam-attempts.show', compact('examAttempt', 'answersByType'));
+
+        $answersByType = $examAttempt->answers
+            ->sortBy(fn ($answer) => $answer->questionType?->order ?? PHP_INT_MAX)
+            ->groupBy('question_type_id');
+
+        $typeMarks = $answersByType->map(function ($answers) {
+            $questionType = $answers->first()->questionType;
+            $total = $answers->count();
+            $correct = $answers->where('is_correct', true)->count();
+
+            return [
+                'name' => $questionType ? $questionType->type : 'Unknown Type',
+                'correct' => $correct,
+                'incorrect' => $total - $correct,
+                'total' => $total,
+                'percentage' => $total ? round(($correct / $total) * 100, 2) : 0,
+            ];
+        })->values();
+
+        return view('exam-attempts.show', compact('examAttempt', 'answersByType', 'typeMarks'));
     }
 }
