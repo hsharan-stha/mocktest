@@ -20,17 +20,32 @@ class ExamAnswerLogController extends Controller
             $lines = array_reverse($lines);
         }
 
+        $examinee = trim((string) $request->input('examinee', ''));
+        $filterDate = '';
+        $requestedDate = (string) $request->input('date', '');
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $requestedDate)) {
+            $filterDate = $requestedDate;
+        }
+
+        if ($examinee !== '' || $filterDate !== '') {
+            $lines = array_values(array_filter($lines, function ($line) use ($examinee, $filterDate) {
+                if ($filterDate !== '' && $this->lineDate($line) !== $filterDate) {
+                    return false;
+                }
+                if ($examinee !== '' && !$this->lineMatchesExaminee($line, $examinee)) {
+                    return false;
+                }
+                return true;
+            }));
+        }
+
         $perPage = 50;
         $page = max(1, (int) $request->input('page', 1));
         $total = count($lines);
         $pageLines = array_slice($lines, ($page - 1) * $perPage, $perPage);
 
         $logs = new LengthAwarePaginator(
-            collect($pageLines)->map(fn ($line, $index) => [
-                'number' => $total - (($page - 1) * $perPage) - $index,
-                'line' => $line,
-                'parsed' => $this->parseLine($line),
-            ])->values(),
+            collect($pageLines)->values(),
             $total,
             $perPage,
             $page,
@@ -40,32 +55,27 @@ class ExamAnswerLogController extends Controller
             ]
         );
 
-        return view('exam-answer-logs.index', compact('logs'));
+        return view('exam-answer-logs.index', compact('logs', 'examinee', 'filterDate'));
     }
 
-    private function parseLine(string $line): array
+    private function lineDate(string $line): string
     {
-        $parsed = [
-            'time' => '',
-            'name' => '',
-            'examinee_name' => '',
-            'selected_answer' => '',
-            'question' => '',
-        ];
-
-        if (preg_match('/^\[(.*?)\]/', $line, $timeMatch)) {
-            $parsed['time'] = $timeMatch[1];
+        if (preg_match('/\[(\d{4}-\d{2}-\d{2})/', $line, $match)) {
+            return $match[1];
         }
-        if (preg_match('/name=(.*?) \| examinee=(.*?) \| selected_answer=(.*?) \| question=(.*?) \| time=(.*?) \|/', $line, $match)) {
-            $parsed['name'] = $match[1];
-            $parsed['examinee_name'] = $match[2];
-            $parsed['selected_answer'] = $match[3];
-            $parsed['question'] = $match[4];
-            if ($match[5] !== '') {
-                $parsed['time'] = $match[5];
-            }
+        if (preg_match('/time=(\d{4}-\d{2}-\d{2})/', $line, $match)) {
+            return $match[1];
         }
 
-        return $parsed;
+        return '';
+    }
+
+    private function lineMatchesExaminee(string $line, string $examinee): bool
+    {
+        if (preg_match('/examinee=(.*?) \|/', $line, $match)) {
+            return mb_stripos($match[1], $examinee) !== false;
+        }
+
+        return mb_stripos($line, $examinee) !== false;
     }
 }
